@@ -1,0 +1,70 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// Checks what the player types against the current word.
+[RequireComponent(typeof(WordManager))]
+public class TypingInput : MonoBehaviour
+{
+    
+    public event Action onCorrectLetter;   // the fish flaps
+    public event Action onMistake;         // the shark gets closer
+    public event Action onWordCompleted;   // the score goes up
+
+    // How many letters of the current word are typed correctly so far. The UI can read this later.
+    public int LettersTyped { get; private set; }
+
+    WordManager wordManager;
+    string target; // the word we are checking against
+
+    void Awake()
+    {
+        wordManager = GetComponent<WordManager>();
+    }
+
+    void OnEnable()
+    {
+        wordManager.onNewWord += SetTarget; // adds SetTarget() method to the onNewWord event
+        if (Keyboard.current != null) Keyboard.current.onTextInput += OnCharTyped; // onTextInput is also an event like onNewWord. So this adds OnCharTyped() method to onTextInput
+    }
+
+    void OnDisable()
+    {
+        wordManager.onNewWord -= SetTarget;
+        if (Keyboard.current != null) Keyboard.current.onTextInput -= OnCharTyped;
+    }
+
+    // Called by WordManager's onNewWord event with the new word.
+    void SetTarget(string word)
+    {
+        target = word;
+        LettersTyped = 0;
+    }
+
+    // Called by the keyboard's onTextInput event with each typed character.
+    void OnCharTyped(char c)
+    {
+        if (string.IsNullOrEmpty(target)) return; // no word yet
+        if (char.IsControl(c)) return;           // ignore backspace, enter, etc.
+        if (c == ' ') return;                    // ignore spaces between words for now
+
+        char expected = target[LettersTyped];
+
+        if (c == expected)
+        {
+            LettersTyped++;
+            onCorrectLetter?.Invoke();
+
+            if (LettersTyped == target.Length)
+            {
+                onWordCompleted?.Invoke();
+                wordManager.NextWord(); // this fires onNewWord, which calls SetTarget
+            }
+        }
+        else
+        {
+            // Wrong letter: stay on the same letter so the player can try again.
+            onMistake?.Invoke();
+        }
+    }
+}
