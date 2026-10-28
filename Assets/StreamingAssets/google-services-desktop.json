@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "138182368895",
+    "project_id": "cs180-project-943b9",
+    "storage_bucket": "cs180-project-943b9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:138182368895:android:b1810026711fbbbe11e94a",
+        "android_client_info": {
+          "package_name": "cs180.fish.project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9o_3DFjBGmPF-26OpKv2appwbGkxOIp8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
