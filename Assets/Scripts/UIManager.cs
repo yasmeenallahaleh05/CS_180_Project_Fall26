@@ -1,27 +1,74 @@
 using TMPro;
 using UnityEngine;
-
 public class UIManager : MonoBehaviour
 {
+    [Header("Connections")]
     [SerializeField] WordManager wordManager;   
-    [SerializeField] TMP_Text wordText;         
-    [SerializeField] TMP_Text upcomingText;     
+    [SerializeField] TypingInput typingInput;   
+    [SerializeField] GameManager gameManager;   
+
+    [Header("Words")]
+    [SerializeField] TMP_Text wordText;         // big text near the bottom
+    [SerializeField] TMP_Text upcomingText;     // smaller text underneath
     [SerializeField] int upcomingCount = 5;     // how many next words to show
+
+    [Header("Letter colors")]
+    [SerializeField] Color typedColor = new Color(0.55f, 0.55f, 0.55f); // letters already typed
+    [SerializeField] Color currentColor = new Color(0.2f, 0.9f, 0.35f); // the letter you're on
+    [SerializeField] Color mistakeColor = new Color(1f, 0.25f, 0.25f);  // flash on a wrong letter
+    [SerializeField] float flashTime = 0.15f;                           // seconds the red lasts
+
+    [Header("Score and game over")]
+    [SerializeField] TMP_Text scoreText;        
+    [SerializeField] GameObject gameOverPanel;  // hidden until the game ends
+    [SerializeField] TMP_Text finalScoreText;   // text on the game over panel
+
+    string currentWord = "";
+    float redUntil;      // the time when the red flash ends
+    bool flashing;
+
+    void Awake()
+    {
+        gameOverPanel.SetActive(false);
+        scoreText.text = "0";
+    }
 
     void OnEnable()
     {
         wordManager.onNewWord += ShowWord;
+        typingInput.onCorrectLetter += OnCorrectLetter;
+        typingInput.onMistake += OnMistake;
+        gameManager.onScoreChanged += ShowScore;
+        gameManager.onGameOver += ShowGameOver;
     }
 
     void OnDisable()
     {
         wordManager.onNewWord -= ShowWord;
+        typingInput.onCorrectLetter -= OnCorrectLetter;
+        typingInput.onMistake -= OnMistake;
+        gameManager.onScoreChanged -= ShowScore;
+        gameManager.onGameOver -= ShowGameOver;
     }
 
-    // Called by WordManager's onNewWord event.
+    void Update()
+    {
+        // When the red flash time is up, redraw the word with the letter green again. unscaled time so the flash still ends while the game is frozen
+        if (flashing && Time.unscaledTime >= redUntil)
+        {
+            flashing = false;
+            DrawWord(typingInput.LettersTyped);
+        }
+    }
+
+    // ---------- Words ----------
+
+    // Called by WordManager's onNewWord event
     void ShowWord(string word)
     {
-        wordText.text = word;
+        currentWord = word;
+        flashing = false;
+        DrawWord(0); // new word nothing typed yet
 
         string line = "";
         for (int i = 1; i <= upcomingCount; i++)
@@ -29,5 +76,59 @@ public class UIManager : MonoBehaviour
             line += wordManager.PeekWord(i) + " ";
         }
         upcomingText.text = line;
+    }
+
+    // Called by TypingInput's onCorrectLetter event
+    void OnCorrectLetter()
+    {
+        flashing = false;
+        DrawWord(typingInput.LettersTyped);
+    }
+
+    // Called by TypingInput's onMistake event.
+    void OnMistake()
+    {
+        flashing = true;
+        redUntil = Time.unscaledTime + flashTime;
+        DrawWord(typingInput.LettersTyped);
+    }
+
+    // Draws the word in three parts. typed , current letter , rest
+    void DrawWord(int typed)
+    {
+        typed = Mathf.Clamp(typed, 0, currentWord.Length);
+
+        string done = currentWord.Substring(0, typed);
+        string current = typed < currentWord.Length ? currentWord.Substring(typed, 1) : "";
+        string rest = typed + 1 < currentWord.Length ? currentWord.Substring(typed + 1) : "";
+
+        Color letterColor = flashing ? mistakeColor : currentColor;
+
+        wordText.text =
+            Colored(done, typedColor) +
+            Colored(current, letterColor) +
+            rest;
+    }
+
+    // Wraps text in a TextMeshPro color tag, like <color=#33E659>i</color>
+    string Colored(string text, Color color)
+    {
+        if (text.Length == 0) return "";
+        return "<color=#" + ColorUtility.ToHtmlStringRGB(color) + ">" + text + "</color>";
+    }
+
+    // ---------- Score and game over ----------
+
+    // Called by GameManager's onScoreChanged event.
+    void ShowScore(int score)
+    {
+        scoreText.text = score.ToString();
+    }
+
+    // Called by GameManager's onGameOver event.
+    void ShowGameOver()
+    {
+        finalScoreText.text = "Game Over\nScore: " + gameManager.Score + "\nPress Enter to restart";
+        gameOverPanel.SetActive(true);
     }
 }
