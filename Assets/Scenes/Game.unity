@@ -1263,10 +1263,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
   wordManager: {fileID: 1496327852}
+  typingInput: {fileID: 1496327851}
   gameManager: {fileID: 1899851833}
   wordText: {fileID: 539349732}
   upcomingText: {fileID: 1363125413}
   upcomingCount: 5
+  typedColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+  currentColor: {r: 0.2, g: 0.9, b: 0.35, a: 1}
+  mistakeColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  flashTime: 0.15
   scoreText: {fileID: 1186220953}
   gameOverPanel: {fileID: 769215900}
   finalScoreText: {fileID: 349039697}
