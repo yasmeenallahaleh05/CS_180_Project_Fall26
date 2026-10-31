@@ -1,0 +1,114 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+public class GameManager : MonoBehaviour
+{
+    // Lets any script find the GameManager without dragging it into a slot. Needed because spawned obstacles come from a prefab and can't have scene objects dragged in.
+    public static GameManager Instance { get; private set; }
+
+    [SerializeField] TypingInput typingInput;        
+
+    [Header("Score")]
+    [SerializeField] float pointsPerSecond = 1f;     // score for staying alive
+    [SerializeField] int pointsPerWord = 10;         // bonus for finishing a word
+
+    [Header("Difficulty")]
+    [SerializeField] float speedUpPerPoint = 0.005f; // 200 points = twice as fast
+    [SerializeField] float maxSpeedMultiplier = 2.5f;
+
+    public event Action<int> onScoreChanged;         // passes the new score
+    public event Action onGameStarted;               // the first correct letter was typed
+    public event Action onGameOver;
+
+    public int Score => Mathf.FloorToInt(score);
+    public bool HasStarted { get; private set; }
+    public bool IsGameOver { get; private set; }
+
+    // 1 at the start, goes up with score. Obstacles and the spawner multiply by this
+    public float SpeedMultiplier => Mathf.Min(1f + score * speedUpPerPoint, maxSpeedMultiplier);
+
+    float score;
+    int lastSentScore = -1;
+
+    void Awake()
+    {
+        Instance = this;
+        Time.timeScale = 0f; // frozen until the player types the first correct letter
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    void OnEnable()
+    {
+        typingInput.onCorrectLetter += StartGame;
+        typingInput.onWordCompleted += AddWordBonus;
+    }
+
+    void OnDisable()
+    {
+        typingInput.onCorrectLetter -= StartGame;
+        typingInput.onWordCompleted -= AddWordBonus;
+    }
+
+    // Called on every correct letter, but only does something the first time.
+    void StartGame()
+    {
+        if (HasStarted) return;
+        HasStarted = true;
+        Time.timeScale = 1f; // un-freeze the fish falls, obstacles move, score counts
+        onGameStarted?.Invoke();
+    }
+
+    void Update()
+    {
+        if (IsGameOver)
+        {
+            // Restart on Enter. Works even while time is frozen
+            if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
+            {
+                Restart();
+            }
+            return;
+        }
+
+        score += pointsPerSecond * Time.deltaTime;
+        SendScoreIfChanged();
+    }
+
+    void AddWordBonus()
+    {
+        if (IsGameOver) return;
+        score += pointsPerWord;
+        SendScoreIfChanged();
+    }
+
+    // Only fire the event when the whole number score changes, not every frame
+    void SendScoreIfChanged()
+    {
+        if (Score != lastSentScore)
+        {
+            lastSentScore = Score;
+            onScoreChanged?.Invoke(Score);
+        }
+    }
+
+    // Called by FishController when the fish hits something.
+    public void GameOver()
+    {
+        if (IsGameOver) return; // already over, don't fire twice
+        IsGameOver = true;
+        Time.timeScale = 0f;    // freezes movement, physics and spawning
+        onGameOver?.Invoke();
+    }
+
+    // Reloads the scene, which resets everything at once
+    public void Restart()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+}

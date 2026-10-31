@@ -16,7 +16,7 @@ public class FishController : MonoBehaviour
 
     void OnEnable()
     {
-        typingInput.onCorrectLetter += Flap; // adds Flap() method to onCorrectLetter event
+        typingInput.onCorrectLetter += Flap;
     }
 
     void OnDisable()
@@ -24,20 +24,27 @@ public class FishController : MonoBehaviour
         typingInput.onCorrectLetter -= Flap;
     }
 
+    // Called by TypingInput's onCorrectLetter event.
     public void Flap()
     {
+        
         rb.linearVelocity = new Vector2(0f, flapStrength);
     }
 
     // Floor and ceiling (normal colliders)
     void OnCollisionEnter2D(Collision2D collision)
     {
-        Debug.Log("Game over: hit " + collision.gameObject.name);
+        Die();
     }
 
     // Obstacles (colliders with Is Trigger checked)
     void OnTriggerEnter2D(Collider2D other)
     {
-        Debug.Log("Game over: hit " + other.gameObject.name);
+        Die();
+    }
+
+    void Die()
+    {
+        if (GameManager.Instance != null) GameManager.Instance.GameOver();
     }
 }
