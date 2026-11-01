@@ -7,7 +7,8 @@ public class GameManager : MonoBehaviour
     // Lets any script find the GameManager without dragging it into a slot. Needed because spawned obstacles come from a prefab and can't have scene objects dragged in.
     public static GameManager Instance { get; private set; }
 
-    [SerializeField] TypingInput typingInput;        
+    [SerializeField] TypingInput typingInput;
+    [SerializeField] SharkController sharkController;
 
     [Header("Score")]
     [SerializeField] float pointsPerSecond = 1f;     // score for staying alive
@@ -16,6 +17,9 @@ public class GameManager : MonoBehaviour
     [Header("Difficulty")]
     [SerializeField] float speedUpPerPoint = 0.005f; // 200 points = twice as fast
     [SerializeField] float maxSpeedMultiplier = 2.5f;
+
+    [Header("Mistakes")]
+    [SerializeField] int maxMistakes = 4;
 
     public event Action<int> onScoreChanged;         // passes the new score
     public event Action onGameStarted;               // the first correct letter was typed
@@ -30,7 +34,7 @@ public class GameManager : MonoBehaviour
 
     float score;
     int lastSentScore = -1;
-
+    int currMistakes = 0;
     void Awake()
     {
         Instance = this;
@@ -46,12 +50,14 @@ public class GameManager : MonoBehaviour
     {
         typingInput.onCorrectLetter += StartGame;
         typingInput.onWordCompleted += AddWordBonus;
+        typingInput.onMistake += HandleMistake;
     }
 
     void OnDisable()
     {
         typingInput.onCorrectLetter -= StartGame;
         typingInput.onWordCompleted -= AddWordBonus;
+        typingInput.onMistake -= HandleMistake;
     }
 
     // Called on every correct letter, but only does something the first time.
@@ -93,6 +99,26 @@ public class GameManager : MonoBehaviour
         {
             lastSentScore = Score;
             onScoreChanged?.Invoke(Score);
+        }
+    }
+
+    void HandleMistake()
+    {
+        if (IsGameOver) return;
+        if (!HasStarted) StartGame();
+
+        bool alreadyChasing = sharkController != null && sharkController.IsChasingClose;
+
+        currMistakes++;
+
+        if (sharkController != null)
+        {
+            sharkController.TriggerChase(currMistakes);
+        }
+
+        if (currMistakes >= maxMistakes || alreadyChasing)
+        {
+            GameOver();
         }
     }
 
