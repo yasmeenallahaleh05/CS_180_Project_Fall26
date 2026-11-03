@@ -45,8 +45,8 @@ public class SharkController: MonoBehaviour
         float targetY = FishPlayer.position.y;
         float currentMoveSpeed = IsChasingClose ? SharkMoveCloseSpeed : SharkAwaySpeed;
 
-        float newX = Mathf.MoveTowards(transform.position.x, targetX, currentMoveSpeed * Time.unscaledDeltaTime);
-        float newY = Mathf.Lerp(transform.position.y, targetY, followSpeedY * Time.unscaledDeltaTime);
+        float newX = Mathf.MoveTowards(transform.position.x, targetX, currentMoveSpeed * Time.deltaTime);
+        float newY = Mathf.Lerp(transform.position.y, targetY, followSpeedY * Time.deltaTime);
         transform.position = new Vector3(newX, newY, 0f);
     }
 

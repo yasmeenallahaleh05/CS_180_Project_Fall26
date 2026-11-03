@@ -19,7 +19,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] float flashTime = 0.15f;                           // seconds the red lasts
 
     [Header("Score and game over")]
-    [SerializeField] TMP_Text scoreText;        
+    [SerializeField] TMP_Text scoreText;
+    [SerializeField] TMP_Text coinsText;
     [SerializeField] GameObject gameOverPanel;  // hidden until the game ends
     [SerializeField] TMP_Text finalScoreText;   // text on the game over panel
 
@@ -29,6 +30,7 @@ public class UIManager : MonoBehaviour
 
     void Awake()
     {
+        if (coinsText != null) coinsText.text = "Coins: 0";
         gameOverPanel.SetActive(false);
         scoreText.text = "0";
     }
@@ -40,6 +42,7 @@ public class UIManager : MonoBehaviour
         typingInput.onMistake += OnMistake;
         gameManager.onScoreChanged += ShowScore;
         gameManager.onGameOver += ShowGameOver;
+        gameManager.onCoinsChanged += ShowCoins;
     }
 
     void OnDisable()
@@ -49,6 +52,7 @@ public class UIManager : MonoBehaviour
         typingInput.onMistake -= OnMistake;
         gameManager.onScoreChanged -= ShowScore;
         gameManager.onGameOver -= ShowGameOver;
+        gameManager.onCoinsChanged -= ShowCoins;
     }
 
     void Update()
@@ -128,7 +132,14 @@ public class UIManager : MonoBehaviour
     // Called by GameManager's onGameOver event.
     void ShowGameOver()
     {
-        finalScoreText.text = "Game Over\nScore: " + gameManager.Score + "\nPress Enter to restart";
+        finalScoreText.text = "Game Over\nScore: " + gameManager.Score +
+                      "\nCoins: " + gameManager.Coins +
+                      "\nPress Enter to restart";
         gameOverPanel.SetActive(true);
+    }
+
+    void ShowCoins(int coins)
+    {
+        if (coinsText != null) coinsText.text = "Coins: " + coins;
     }
 }
