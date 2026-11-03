@@ -13,6 +13,7 @@ public class GameManager : MonoBehaviour
     [Header("Score")]
     [SerializeField] float pointsPerSecond = 1f;     // score for staying alive
     [SerializeField] int pointsPerWord = 10;         // bonus for finishing a word
+    [SerializeField] int pointsPerCoin = 5;         //bonus for getting coin
 
     [Header("Difficulty")]
     [SerializeField] float speedUpPerPoint = 0.005f; // 200 points = twice as fast
@@ -24,7 +25,8 @@ public class GameManager : MonoBehaviour
     public event Action<int> onScoreChanged;         // passes the new score
     public event Action onGameStarted;               // the first correct letter was typed
     public event Action onGameOver;
-
+    public event Action<int> onCoinsChanged;
+    public int Coins { get; private set; }
     public int Score => Mathf.FloorToInt(score);
     public bool HasStarted { get; private set; }
     public bool IsGameOver { get; private set; }
@@ -92,6 +94,15 @@ public class GameManager : MonoBehaviour
         SendScoreIfChanged();
     }
 
+    public void AddCoins(int amount)
+    {
+        if (IsGameOver) return;
+        Coins += amount;
+        score += pointsPerCoin * amount;
+        SendScoreIfChanged();
+        onCoinsChanged?.Invoke(Coins);
+    }
+
     // Only fire the event when the whole number score changes, not every frame
     void SendScoreIfChanged()
     {
@@ -105,7 +116,7 @@ public class GameManager : MonoBehaviour
     void HandleMistake()
     {
         if (IsGameOver) return;
-        if (!HasStarted) StartGame();
+        if (!HasStarted) return;
 
         bool alreadyChasing = sharkController != null && sharkController.IsChasingClose;
 
@@ -137,4 +148,6 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
+
+
 }

@@ -413,8 +413,8 @@ Transform:
   m_GameObject: {fileID: 505477963}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -4.5, z: 0}
-  m_LocalScale: {x: 20, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -6.5, z: 0}
+  m_LocalScale: {x: 30, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -525,7 +525,7 @@ Camera:
   far clip plane: 1000
   field of view: 34
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 7
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -725,7 +725,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39463f686ca51874898af54eccb766c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FishController
-  flapStrength: 2
+  flapStrength: 3
   typingInput: {fileID: 1496327851}
 --- !u!61 &617218793
 BoxCollider2D:
@@ -788,7 +788,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 0.5
+  m_GravityScale: 0.7
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -869,7 +869,7 @@ Transform:
   m_GameObject: {fileID: 617218791}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4, y: 0, z: 0}
+  m_LocalPosition: {x: -5, y: 0, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1083,7 +1083,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ObstacleSpawner
   obstaclePrefab: {fileID: 4340832978987591577, guid: c9a17996251d23543b7a8bb93b3a3bcd, type: 3}
   interval: 4
-  gapYRange: 1
+  gapYRange: 3
+  coinPrefab: {fileID: 6557081260210025063, guid: 6f190fdddb45ff74bafd12ff2c8a4c52, type: 3}
+  edgeMargin: 1.5
+  coinYRange: 3
+  noCoinsWeight: 4
+  singleWeight: 3
+  lineWeight: 2
+  arcWeight: 2
+  lineCoins: 5
+  arcCoins: 6
 --- !u!4 &1018939313
 Transform:
   m_ObjectHideFlags: 0
@@ -1093,7 +1102,7 @@ Transform:
   m_GameObject: {fileID: 1018939311}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10, y: 0, z: 0}
+  m_LocalPosition: {x: 14, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1186,8 +1195,8 @@ Transform:
   m_GameObject: {fileID: 1040170442}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 4.5, z: 0}
-  m_LocalScale: {x: 20, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 6.5, z: 0}
+  m_LocalScale: {x: 30, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -1297,6 +1306,7 @@ MonoBehaviour:
   mistakeColor: {r: 1, g: 0.25, b: 0.25, a: 1}
   flashTime: 0.15
   scoreText: {fileID: 1186220953}
+  coinsText: {fileID: 0}
   gameOverPanel: {fileID: 769215900}
   finalScoreText: {fileID: 349039697}
 --- !u!1 &1186220951
@@ -1921,8 +1931,9 @@ MonoBehaviour:
   sharkController: {fileID: 213251633}
   pointsPerSecond: 1
   pointsPerWord: 10
+  pointsPerCoin: 5
   speedUpPerPoint: 0.005
-  maxSpeedMultiplier: 2.5
+  maxSpeedMultiplier: 4
   maxMistakes: 4
 --- !u!4 &1899851834
 Transform:
