@@ -41,6 +41,19 @@ public class TypingInput : MonoBehaviour
         LettersTyped = 0;
     }
 
+    private int savedLettersTyped = 0;
+
+    public void SaveProgress()
+    {
+        savedLettersTyped = LettersTyped; // Save how many letters you got right
+    }
+
+    public void RestoreProgress()
+    {
+        LettersTyped = savedLettersTyped; // Put your letter progress back
+       
+    }
+
     // Called by the keyboard's onTextInput event with each typed character.
     void OnCharTyped(char c)
     {
