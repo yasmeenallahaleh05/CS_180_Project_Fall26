@@ -217,10 +217,44 @@ public class GameManager : MonoBehaviour
     // Called by FishController when the fish hits something.
     public void GameOver()
     {
-        if (IsGameOver) return; // already over, don't fire twice
+        if (IsGameOver) return; 
         IsGameOver = true;
-        Time.timeScale = 0f;    // freezes movement, physics and spawning
+
+        // --- NEW: Save current typing progress before freezing ---
+        if (TypingInput.Instance != null)
+        {
+            TypingInput.Instance.SaveProgress();
+        }
+
+        Time.timeScale = 0f;    
         onGameOver?.Invoke();
+    }
+
+    //EXTRA LIFE POWER-UP
+    public void TryUseExtraLife()
+    {
+        if (!IsGameOver) return;
+
+        if (extraLives > 0)
+        {
+            extraLives--;       // Consume 1 extra life token
+            IsGameOver = false; // Clear the Game Over state
+            currMistakes = 0;   // Reset mistakes so you don't instantly die again
+
+            //Restore your typing progress on the same word ---
+            if (TypingInput.Instance != null)
+            {
+                TypingInput.Instance.RestoreProgress();
+            }
+
+            Time.timeScale = 1f; // Un-freeze the game
+
+            Debug.Log("Extra life used! Score and word progress kept. Remaining lives: " + extraLives);
+        }
+        else
+        {
+            Debug.Log("No extra lives left! You must restart.");
+        }
     }
 
     // Reloads the scene, which resets everything at once
