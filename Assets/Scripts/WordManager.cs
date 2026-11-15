@@ -5,6 +5,8 @@ using UnityEngine;
 
 public class WordManager : MonoBehaviour
 {
+    public static WordManager Instance { get; private set; }
+
     [SerializeField] TextAsset passagesFile; 
     [SerializeField] int minQueued = 10;     // keep at least this many words ready
 
