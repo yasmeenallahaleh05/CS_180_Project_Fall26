@@ -22,6 +22,11 @@ public class GameManager : MonoBehaviour
     [Header("Mistakes")]
     [SerializeField] int maxMistakes = 4;
 
+    [Header("Power-Up Inventory")]
+    public int doubleCoinTokens = 0;
+    public int extraLives = 0;
+    public int skipWordTokens = 0;
+
     public event Action<int> onScoreChanged;         // passes the new score
     public event Action onGameStarted;               // the first correct letter was typed
     public event Action onGameOver;
