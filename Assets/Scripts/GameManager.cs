@@ -109,14 +109,20 @@ public class GameManager : MonoBehaviour
     {
         if (IsGameOver) return;
 
-        // If Double Coins power-up is active, double the amount earned!
-        if (isDoubleCoinsActive)
+        // Only double if we are earning positive coins, not when spending them in the shop!
+        if (isDoubleCoinsActive && amount > 0)
         {
             amount *= 2;
         }
         
         Coins += amount;
-        score += pointsPerCoin * amount;
+
+        // Only add score bonus when earning coins, never when buying items
+        if (amount > 0)
+        {
+            score += pointsPerCoin * amount;
+        }
+
         SendScoreIfChanged();
         onCoinsChanged?.Invoke(Coins);
     }
