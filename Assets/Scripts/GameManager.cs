@@ -6,6 +6,7 @@ public class GameManager : MonoBehaviour
 {
     // Lets any script find the GameManager without dragging it into a slot. Needed because spawned obstacles come from a prefab and can't have scene objects dragged in.
     public static GameManager Instance { get; private set; }
+    public event Action onTrueGameOver;
 
     [SerializeField] TypingInput typingInput;
     [SerializeField] SharkController sharkController;
