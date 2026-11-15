@@ -31,6 +31,10 @@ public class GameManager : MonoBehaviour
     public bool HasStarted { get; private set; }
     public bool IsGameOver { get; private set; }
 
+    // Public flag for power-up status
+    public bool isDoubleCoinsActive { get; private set; } = false;
+    private Coroutine doubleCoinsCoroutine;
+
     // 1 at the start, goes up with score. Obstacles and the spawner multiply by this
     public float SpeedMultiplier => Mathf.Min(1f + score * speedUpPerPoint, maxSpeedMultiplier);
 
@@ -97,10 +101,44 @@ public class GameManager : MonoBehaviour
     public void AddCoins(int amount)
     {
         if (IsGameOver) return;
+
+        // If Double Coins power-up is active, double the amount earned!
+        if (isDoubleCoinsActive)
+        {
+            amount *= 2;
+        }
+        
         Coins += amount;
         score += pointsPerCoin * amount;
         SendScoreIfChanged();
         onCoinsChanged?.Invoke(Coins);
+    }
+
+    //Double Coin Power Up
+    public void ActivateDoubleCoins()
+    {
+        if (IsGameOver) return;
+
+        // If clicked again while active, reset the 20-second timer
+        if (doubleCoinsCoroutine != null)
+        {
+            StopCoroutine(doubleCoinsCoroutine);
+        }
+
+        doubleCoinsCoroutine = StartCoroutine(DoubleCoinsRoutine());
+    }
+    
+
+    private IEnumerator DoubleCoinsRoutine()
+    {
+        isDoubleCoinsActive = true;
+        Debug.Log("Double Coins Activated! Value is 2x for " + doubleCoinsDuration + " seconds.");
+
+        yield return new WaitForSeconds(doubleCoinsDuration);
+
+        isDoubleCoinsActive = false;
+        doubleCoinsCoroutine = null;
+        Debug.Log("Double Coins Expired.");
     }
 
     // Only fire the event when the whole number score changes, not every frame
