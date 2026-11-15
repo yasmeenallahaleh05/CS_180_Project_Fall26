@@ -27,6 +27,7 @@ public class GameManager : MonoBehaviour
     public int doubleCoinTokens = 0;
     public int extraLives = 0;
     public int skipWordTokens = 0;
+    [SerializeField] float doubleCoinsDuration = 20f;
 
     public event Action<int> onScoreChanged;         // passes the new score
     public event Action onGameStarted;               // the first correct letter was typed
