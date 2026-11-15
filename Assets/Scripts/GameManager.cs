@@ -122,15 +122,26 @@ public class GameManager : MonoBehaviour
     //Double Coin Power Up
     public void ActivateDoubleCoins()
     {
-        if (IsGameOver) return;
+       if (IsGameOver) return;
 
-        // If clicked again while active, reset the 20-second timer
-        if (doubleCoinsCoroutine != null)
+        // Check if the player actually has tokens purchased from the shop
+        if (doubleCoinTokens > 0)
         {
-            StopCoroutine(doubleCoinsCoroutine);
-        }
+            doubleCoinTokens--; // Consume 1 token from inventory
+            Debug.Log("Double Coin token used! Remaining tokens: " + doubleCoinTokens);
 
-        doubleCoinsCoroutine = StartCoroutine(DoubleCoinsRoutine());
+            // If clicked again while active, reset the 20-second timer
+            if (doubleCoinsCoroutine != null)
+            {
+                StopCoroutine(doubleCoinsCoroutine);
+            }
+
+            doubleCoinsCoroutine = StartCoroutine(DoubleCoinsRoutine());
+        }
+        else
+        {
+            Debug.Log("No Double Coin tokens left! Buy more in the shop.");
+        }
     }
     
 
