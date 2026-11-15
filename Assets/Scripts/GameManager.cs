@@ -221,40 +221,50 @@ public class GameManager : MonoBehaviour
         if (IsGameOver) return; 
         IsGameOver = true;
 
-        // --- NEW: Save current typing progress before freezing ---
         if (TypingInput.Instance != null)
         {
             TypingInput.Instance.SaveProgress();
         }
 
         Time.timeScale = 0f;    
-        onGameOver?.Invoke();
+        onGameOver?.Invoke(); // Fires the death UI / Revive prompt
+
+        //If you have NO extra lives left, the run is truly over right now
+        if (extraLives <= 0)
+        {
+            TriggerTrueGameOver();
+        }
     }
 
+
+    public void TriggerTrueGameOver()
+    {
+        onTrueGameOver?.Invoke();
+    }
+    
     //EXTRA LIFE POWER-UP
     public void TryUseExtraLife()
     {
-        if (!IsGameOver) return;
+       if (!IsGameOver) return;
 
         if (extraLives > 0)
         {
-            extraLives--;       // Consume 1 extra life token
-            IsGameOver = false; // Clear the Game Over state
-            currMistakes = 0;   // Reset mistakes so you don't instantly die again
+            extraLives--;       
+            IsGameOver = false; 
+            currMistakes = 0;   
 
-            //Restore your typing progress on the same word ---
             if (TypingInput.Instance != null)
             {
                 TypingInput.Instance.RestoreProgress();
             }
 
-            Time.timeScale = 1f; // Un-freeze the game
-
-            Debug.Log("Extra life used! Score and word progress kept. Remaining lives: " + extraLives);
+            Time.timeScale = 1f; 
+            Debug.Log("Extra life used! Game continues. Remaining lives: " + extraLives);
         }
         else
         {
-            Debug.Log("No extra lives left! You must restart.");
+            Debug.Log("No extra lives left!");
+            TriggerTrueGameOver(); // Make sure it saves now if they somehow bypassed it
         }
     }
 
