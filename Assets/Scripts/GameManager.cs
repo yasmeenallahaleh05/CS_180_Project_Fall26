@@ -157,6 +157,33 @@ public class GameManager : MonoBehaviour
         Debug.Log("Double Coins Expired.");
     }
 
+    //Skip Word Power Up
+    public void UseSkipWord()
+    {
+        if (IsGameOver) return;
+
+        // Check if the player owns any skip tokens
+        if (skipWordTokens > 0)
+        {
+            skipWordTokens--; // Consume 1 skip token from inventory
+            Debug.Log("Skip Word token used! Remaining tokens: " + skipWordTokens);
+
+            // Force WordManager to jump to the next word immediately
+            if (WordManager.Instance != null)
+            {
+                WordManager.Instance.NextWord();
+            }
+            else
+            {
+                Debug.LogWarning("WordManager Instance could not be found!");
+            }
+        }
+        else
+        {
+            Debug.Log("No Skip Word tokens left! Buy more in the shop.");
+        }
+    }
+
     // Only fire the event when the whole number score changes, not every frame
     void SendScoreIfChanged()
     {
