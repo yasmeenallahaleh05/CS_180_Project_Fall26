@@ -3,20 +3,23 @@ using UnityEngine;
 public class Shop : MonoBehaviour
 {
     [Header("Item Prices")]
-    [SerializeField] int doubleCoinPrice = 50;
-    [SerializeField] int extraLifePrice = 100;
-    [SerializeField] int skipWordPrice = 30;
+    [SerializeField] int doubleCoinPrice = 20;
+    [SerializeField] int extraLifePrice = 50;
+    [SerializeField] int skipWordPrice = 10;
+
+    [Header("UI")]
+    [SerializeField] ShopUI shopUI;
 
     // BUY DOUBLE COIN POWER-UP
     public void BuyDoubleCoin()
     {
         if (GameManager.Instance == null) return;
 
-        // Check if player has enough coins based on the price above
         if (GameManager.Instance.Coins >= doubleCoinPrice)
         {
-            GameManager.Instance.AddCoins(-doubleCoinPrice); // Deduct coins
-            GameManager.Instance.doubleCoinTokens++;         // Add to inventory
+            GameManager.Instance.AddCoins(-doubleCoinPrice);
+            GameManager.Instance.doubleCoinTokens++;
+            shopUI?.RefreshUI();
             Debug.Log("Purchased Double Coin! Total tokens: " + GameManager.Instance.doubleCoinTokens);
         }
         else
@@ -34,6 +37,7 @@ public class Shop : MonoBehaviour
         {
             GameManager.Instance.AddCoins(-extraLifePrice);
             GameManager.Instance.extraLives++;
+            shopUI?.RefreshUI();
             Debug.Log("Purchased Extra Life! Total extra lives: " + GameManager.Instance.extraLives);
         }
         else
@@ -42,7 +46,7 @@ public class Shop : MonoBehaviour
         }
     }
 
-    //BUY SKIP A WORD
+    // BUY SKIP A WORD
     public void BuySkipWord()
     {
         if (GameManager.Instance == null) return;
@@ -51,6 +55,7 @@ public class Shop : MonoBehaviour
         {
             GameManager.Instance.AddCoins(-skipWordPrice);
             GameManager.Instance.skipWordTokens++;
+            shopUI?.RefreshUI();
             Debug.Log("Purchased Skip Word token! Total skip tokens: " + GameManager.Instance.skipWordTokens);
         }
         else

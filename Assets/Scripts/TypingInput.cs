@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(WordManager))]
 public class TypingInput : MonoBehaviour
 {
-    ublic static TypingInput Instance { get; private set; }
+    public static TypingInput Instance { get; private set; }
     
     public event Action onCorrectLetter;   // the fish flaps
     public event Action onMistake;         // the shark gets closer
