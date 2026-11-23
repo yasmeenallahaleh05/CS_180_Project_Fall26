@@ -8,6 +8,8 @@ public class GameManager : MonoBehaviour
     // Lets any script find the GameManager without dragging it into a slot. Needed because spawned obstacles come from a prefab and can't have scene objects dragged in.
     public static GameManager Instance { get; private set; }
     public event Action onTrueGameOver;
+    public event Action onRevived;
+
 
     [SerializeField] TypingInput typingInput;
     [SerializeField] SharkController sharkController;
@@ -86,14 +88,14 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         if (IsGameOver)
+    {
+        // Only allow quick Enter-restart if they have no extra lives left
+        if (extraLives <= 0 && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
         {
-            // Restart on Enter. Works even while time is frozen
-            if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
-            {
-                Restart();
-            }
-            return;
+            Restart();
         }
+        return;
+    }
 
         score += pointsPerSecond * Time.deltaTime;
         SendScoreIfChanged();
@@ -252,29 +254,34 @@ public class GameManager : MonoBehaviour
     
     //EXTRA LIFE POWER-UP
     public void TryUseExtraLife()
+{
+    if (!IsGameOver) return;
+
+    if (extraLives > 0)
     {
-       if (!IsGameOver) return;
+        extraLives--;       
+        IsGameOver = false; 
+        currMistakes = 0;   
 
-        if (extraLives > 0)
+        if (TypingInput.Instance != null)
         {
-            extraLives--;       
-            IsGameOver = false; 
-            currMistakes = 0;   
-
-            if (TypingInput.Instance != null)
-            {
-                TypingInput.Instance.RestoreProgress();
-            }
-
-            Time.timeScale = 1f; 
-            Debug.Log("Extra life used! Game continues. Remaining lives: " + extraLives);
+            TypingInput.Instance.RestoreProgress();
         }
-        else
-        {
-            Debug.Log("No extra lives left!");
-            TriggerTrueGameOver(); // Make sure it saves now if they somehow bypassed it
-        }
+
+        // Optional: If your SharkController has a method to back off (e.g. ResetShark()), call it here!
+        // if (sharkController != null) sharkController.ResetShark();
+
+        Time.timeScale = 1f; 
+        onRevived?.Invoke(); // Automatically hides the Game Over panel
+        Debug.Log("Extra life used! Game continues. Remaining lives: " + extraLives);
     }
+    else
+    {
+        Debug.Log("No extra lives left!");
+        TriggerTrueGameOver();
+    }
+}
+
 
     // Reloads the scene, which resets everything at once
     public void Restart()

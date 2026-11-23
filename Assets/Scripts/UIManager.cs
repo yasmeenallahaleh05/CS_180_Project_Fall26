@@ -23,6 +23,9 @@ public class UIManager : MonoBehaviour
     [SerializeField] TMP_Text coinsText;
     [SerializeField] GameObject gameOverPanel;  // hidden until the game ends
     [SerializeField] TMP_Text finalScoreText;   // text on the game over panel
+    [SerializeField] GameObject extraLifeButton;
+
+
 
     [Header("Power-Ups")]
     [SerializeField] TMP_Text doubleCoinText;
@@ -48,6 +51,7 @@ public class UIManager : MonoBehaviour
         gameManager.onScoreChanged += ShowScore;
         gameManager.onGameOver += ShowGameOver;
         gameManager.onCoinsChanged += ShowCoins;
+        gameManager.onRevived += HideGameOver;
     }
 
     void OnDisable()
@@ -58,6 +62,7 @@ public class UIManager : MonoBehaviour
         gameManager.onScoreChanged -= ShowScore;
         gameManager.onGameOver -= ShowGameOver;
         gameManager.onCoinsChanged -= ShowCoins;
+        gameManager.onRevived -= HideGameOver;
     }
 
     void Update()
@@ -146,9 +151,19 @@ public class UIManager : MonoBehaviour
     void ShowGameOver()
     {
         finalScoreText.text = "Game Over\nScore: " + gameManager.Score +
-                      "\nCoins: " + gameManager.Coins +
-                      "\nPress Enter to restart";
+                  "\nCoins: " + gameManager.Coins +
+                  (gameManager.extraLives > 0 ? "" : "\nPress Enter to restart");
         gameOverPanel.SetActive(true);
+
+        if (extraLifeButton != null)
+        {
+            extraLifeButton.SetActive(gameManager.extraLives > 0);
+        }
+    }
+
+    void HideGameOver()
+    {
+        gameOverPanel.SetActive(false);
     }
 
     void ShowCoins(int coins)
