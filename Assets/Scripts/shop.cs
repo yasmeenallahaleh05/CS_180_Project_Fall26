@@ -7,8 +7,6 @@ public class Shop : MonoBehaviour
     [SerializeField] int extraLifePrice = 50;
     [SerializeField] int skipWordPrice = 10;
 
-    [Header("UI")]
-    [SerializeField] ShopUI shopUI;
 
     // BUY DOUBLE COIN POWER-UP
     public void BuyDoubleCoin()
@@ -19,7 +17,7 @@ public class Shop : MonoBehaviour
         {
             GameManager.Instance.AddCoins(-doubleCoinPrice);
             GameManager.Instance.doubleCoinTokens++;
-            shopUI?.RefreshUI();
+          
             Debug.Log("Purchased Double Coin! Total tokens: " + GameManager.Instance.doubleCoinTokens);
         }
         else
@@ -37,7 +35,7 @@ public class Shop : MonoBehaviour
         {
             GameManager.Instance.AddCoins(-extraLifePrice);
             GameManager.Instance.extraLives++;
-            shopUI?.RefreshUI();
+          
             Debug.Log("Purchased Extra Life! Total extra lives: " + GameManager.Instance.extraLives);
         }
         else
@@ -55,7 +53,7 @@ public class Shop : MonoBehaviour
         {
             GameManager.Instance.AddCoins(-skipWordPrice);
             GameManager.Instance.skipWordTokens++;
-            shopUI?.RefreshUI();
+         
             Debug.Log("Purchased Skip Word token! Total skip tokens: " + GameManager.Instance.skipWordTokens);
         }
         else
