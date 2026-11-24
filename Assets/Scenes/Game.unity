@@ -772,6 +772,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FishController
   flapStrength: 3
   typingInput: {fileID: 1496327851}
+  fishRenderer: {fileID: 617218795}
+  skins:
+  - skinId: dory
+    sprite: {fileID: 8093532801979796508, guid: 88e900d4a7bf74ad4b2cfb29381be6d8, type: 3}
+  - skinId: blobfish
+    sprite: {fileID: 7430578636885251768, guid: 88efc162400d1483b937770fb7bfb569, type: 3}
+  - skinId: default
+    sprite: {fileID: -4256850879006799385, guid: 7b5cdf716dd0d417eb5962cc60e574ae, type: 3}
 --- !u!61 &617218793
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -810,7 +818,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 4.53, y: 3.92}
+    oldSize: {x: 4.47, y: 3.95}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -1354,6 +1362,10 @@ MonoBehaviour:
   coinsText: {fileID: 0}
   gameOverPanel: {fileID: 769215900}
   finalScoreText: {fileID: 349039697}
+  extraLifeButton: {fileID: 0}
+  doubleCoinText: {fileID: 0}
+  extraLivesText: {fileID: 0}
+  skipWordText: {fileID: 0}
 --- !u!1 &1163414840
 GameObject:
   m_ObjectHideFlags: 0
@@ -2072,6 +2084,11 @@ MonoBehaviour:
   speedUpPerPoint: 0.005
   maxSpeedMultiplier: 4
   maxMistakes: 4
+  doubleCoinTokens: 0
+  extraLives: 0
+  skipWordTokens: 0
+  doubleCoinsDuration: 20
+  equippedSkinId: default
 --- !u!4 &1899851834
 Transform:
   m_ObjectHideFlags: 0

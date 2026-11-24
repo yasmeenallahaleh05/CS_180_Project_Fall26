@@ -9,10 +9,11 @@ public class SkinButtonSlot
     public string skinId;
     public int price = 50;
     public Button button;
-    public Image buttonImage;       // Drag the Button's Image component here
+    public Image buttonImage;       // Optional: auto-filled from button if left blank
     public Sprite defaultSprite;     // Normal button image
     public Sprite equippedSprite;    // Selected / checkmark image when equipped
 }
+
 public class Shop : MonoBehaviour
 {
     [Header("Item Prices")]
@@ -28,21 +29,32 @@ public class Shop : MonoBehaviour
         RefreshSkinButtons();
     }
 
+    // Add wrapper methods like this for each skin button so they appear in Button On Click ()
+    public void EquipDefaultSkin() => BuyOrEquipSkin("default");
+    public void BuyDorySkin() => BuyOrEquipSkin("dory");
+    public void BuyBlobFishSkin() => BuyOrEquipSkin("blob_fish");
+
     public void BuyOrEquipSkin(string skinId)
     {
         if (GameManager.Instance == null) return;
 
         SkinButtonSlot slot = skinSlots.Find(s => s.skinId == skinId);
-        if (slot == null) return;
+        if (slot == null)
+        {
+            Debug.LogWarning("No SkinButtonSlot found for skinId: " + skinId);
+            return;
+        }
 
         if (GameManager.Instance.HasSkin(skinId))
         {
             GameManager.Instance.EquipSkin(skinId);
+            Debug.Log("Equipped skin: " + skinId);
         }
         else if (GameManager.Instance.Coins >= slot.price)
         {
             GameManager.Instance.AddCoins(-slot.price);
             GameManager.Instance.UnlockAndEquipSkin(skinId);
+            Debug.Log("Purchased and equipped skin: " + skinId);
         }
         else
         {
@@ -58,16 +70,20 @@ public class Shop : MonoBehaviour
 
         foreach (SkinButtonSlot slot in skinSlots)
         {
-            if (slot.buttonImage == null) continue;
+            Image targetImage = slot.buttonImage != null
+                ? slot.buttonImage
+                : (slot.button != null ? slot.button.GetComponent<Image>() : null);
+
+            if (targetImage == null) continue;
 
             bool isEquipped = GameManager.Instance.equippedSkinId == slot.skinId;
             if (isEquipped && slot.equippedSprite != null)
             {
-                slot.buttonImage.sprite = slot.equippedSprite;
+                targetImage.sprite = slot.equippedSprite;
             }
             else if (slot.defaultSprite != null)
             {
-                slot.buttonImage.sprite = slot.defaultSprite;
+                targetImage.sprite = slot.defaultSprite;
             }
         }
     }
@@ -81,7 +97,7 @@ public class Shop : MonoBehaviour
         {
             GameManager.Instance.AddCoins(-doubleCoinPrice);
             GameManager.Instance.doubleCoinTokens++;
-          
+
             Debug.Log("Purchased Double Coin! Total tokens: " + GameManager.Instance.doubleCoinTokens);
         }
         else
@@ -99,7 +115,7 @@ public class Shop : MonoBehaviour
         {
             GameManager.Instance.AddCoins(-extraLifePrice);
             GameManager.Instance.extraLives++;
-          
+
             Debug.Log("Purchased Extra Life! Total extra lives: " + GameManager.Instance.extraLives);
         }
         else
@@ -117,7 +133,7 @@ public class Shop : MonoBehaviour
         {
             GameManager.Instance.AddCoins(-skipWordPrice);
             GameManager.Instance.skipWordTokens++;
-         
+
             Debug.Log("Purchased Skip Word token! Total skip tokens: " + GameManager.Instance.skipWordTokens);
         }
         else

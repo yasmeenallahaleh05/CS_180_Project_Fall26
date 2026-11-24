@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+
 public class GameManager : MonoBehaviour
 {
     // Lets any script find the GameManager without dragging it into a slot. Needed because spawned obstacles come from a prefab and can't have scene objects dragged in.
@@ -10,14 +12,13 @@ public class GameManager : MonoBehaviour
     public event Action onTrueGameOver;
     public event Action onRevived;
 
-
     [SerializeField] TypingInput typingInput;
     [SerializeField] SharkController sharkController;
 
     [Header("Score")]
     [SerializeField] float pointsPerSecond = 1f;     // score for staying alive
     [SerializeField] int pointsPerWord = 10;         // bonus for finishing a word
-    [SerializeField] int pointsPerCoin = 5;         //bonus for getting coin
+    [SerializeField] int pointsPerCoin = 5;         // bonus for getting coin
 
     [Header("Difficulty")]
     [SerializeField] float speedUpPerPoint = 0.005f; // 200 points = twice as fast
@@ -31,6 +32,10 @@ public class GameManager : MonoBehaviour
     public int extraLives = 0;
     public int skipWordTokens = 0;
     [SerializeField] float doubleCoinsDuration = 20f;
+
+    [Header("Skins")]
+    public HashSet<string> unlockedSkins = new HashSet<string>();
+    public string equippedSkinId = "default";
 
     public event Action<int> onScoreChanged;         // passes the new score
     public event Action onGameStarted;               // the first correct letter was typed
@@ -51,6 +56,7 @@ public class GameManager : MonoBehaviour
     float score;
     int lastSentScore = -1;
     int currMistakes = 0;
+
     void Awake()
     {
         Instance = this;
@@ -64,16 +70,22 @@ public class GameManager : MonoBehaviour
 
     void OnEnable()
     {
-        typingInput.onCorrectLetter += StartGame;
-        typingInput.onWordCompleted += AddWordBonus;
-        typingInput.onMistake += HandleMistake;
+        if (typingInput != null)
+        {
+            typingInput.onCorrectLetter += StartGame;
+            typingInput.onWordCompleted += AddWordBonus;
+            typingInput.onMistake += HandleMistake;
+        }
     }
 
     void OnDisable()
     {
-        typingInput.onCorrectLetter -= StartGame;
-        typingInput.onWordCompleted -= AddWordBonus;
-        typingInput.onMistake -= HandleMistake;
+        if (typingInput != null)
+        {
+            typingInput.onCorrectLetter -= StartGame;
+            typingInput.onWordCompleted -= AddWordBonus;
+            typingInput.onMistake -= HandleMistake;
+        }
     }
 
     // Called on every correct letter, but only does something the first time.
@@ -81,21 +93,21 @@ public class GameManager : MonoBehaviour
     {
         if (HasStarted) return;
         HasStarted = true;
-        Time.timeScale = 1f; // un-freeze the fish falls, obstacles move, score counts
+        Time.timeScale = 1f; // un-freeze: the fish falls, obstacles move, score counts
         onGameStarted?.Invoke();
     }
 
     void Update()
     {
         if (IsGameOver)
-    {
-        // Only allow quick Enter-restart if they have no extra lives left
-        if (extraLives <= 0 && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
         {
-            Restart();
+            // Only allow quick Enter-restart if they have no extra lives left
+            if (extraLives <= 0 && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
+            {
+                Restart();
+            }
+            return;
         }
-        return;
-    }
 
         score += pointsPerSecond * Time.deltaTime;
         SendScoreIfChanged();
@@ -117,7 +129,7 @@ public class GameManager : MonoBehaviour
         {
             amount *= 2;
         }
-        
+
         Coins += amount;
 
         // Only add score bonus when earning coins, never when buying items
@@ -130,10 +142,41 @@ public class GameManager : MonoBehaviour
         onCoinsChanged?.Invoke(Coins);
     }
 
-    //Double Coin Power Up
+    public bool HasSkin(string skinId)
+    {
+        return string.IsNullOrEmpty(skinId) || skinId == "default" || unlockedSkins.Contains(skinId);
+    }
+
+    public void UnlockAndEquipSkin(string skinId)
+    {
+        if (!string.IsNullOrEmpty(skinId))
+        {
+            unlockedSkins.Add(skinId);
+            equippedSkinId = skinId;
+        }
+        ApplyEquippedSkin();
+    }
+
+    public void EquipSkin(string skinId)
+    {
+        if (!HasSkin(skinId)) return;
+        equippedSkinId = string.IsNullOrEmpty(skinId) ? "default" : skinId;
+        ApplyEquippedSkin();
+    }
+
+    public void ApplyEquippedSkin()
+    {
+        FishController fish = FindFirstObjectByType<FishController>();
+        if (fish != null)
+        {
+            fish.ApplySkin(equippedSkinId);
+        }
+    }
+
+    // Double Coin Power Up
     public void ActivateDoubleCoins()
     {
-       if (IsGameOver) return;
+        if (IsGameOver) return;
 
         // Check if the player actually has tokens purchased from the shop
         if (doubleCoinTokens > 0)
@@ -154,7 +197,6 @@ public class GameManager : MonoBehaviour
             Debug.Log("No Double Coin tokens left! Buy more in the shop.");
         }
     }
-    
 
     private IEnumerator DoubleCoinsRoutine()
     {
@@ -168,7 +210,7 @@ public class GameManager : MonoBehaviour
         Debug.Log("Double Coins Expired.");
     }
 
-    //Skip Word Power Up
+    // Skip Word Power Up
     public void UseSkipWord()
     {
         if (IsGameOver) return;
@@ -228,7 +270,7 @@ public class GameManager : MonoBehaviour
     // Called by FishController when the fish hits something.
     public void GameOver()
     {
-        if (IsGameOver) return; 
+        if (IsGameOver) return;
         IsGameOver = true;
 
         if (TypingInput.Instance != null)
@@ -236,52 +278,50 @@ public class GameManager : MonoBehaviour
             TypingInput.Instance.SaveProgress();
         }
 
-        Time.timeScale = 0f;    
+        Time.timeScale = 0f;
         onGameOver?.Invoke(); // Fires the death UI / Revive prompt
 
-        //If you have NO extra lives left, the run is truly over right now
+        // If you have NO extra lives left, the run is truly over right now
         if (extraLives <= 0)
         {
             TriggerTrueGameOver();
         }
     }
 
-
     public void TriggerTrueGameOver()
     {
         onTrueGameOver?.Invoke();
     }
-    
-    //EXTRA LIFE POWER-UP
+
+    // EXTRA LIFE POWER-UP
     public void TryUseExtraLife()
-{
-    if (!IsGameOver) return;
-
-    if (extraLives > 0)
     {
-        extraLives--;       
-        IsGameOver = false; 
-        currMistakes = 0;   
+        if (!IsGameOver) return;
 
-        if (TypingInput.Instance != null)
+        if (extraLives > 0)
         {
-            TypingInput.Instance.RestoreProgress();
+            extraLives--;
+            IsGameOver = false;
+            currMistakes = 0;
+
+            if (TypingInput.Instance != null)
+            {
+                TypingInput.Instance.RestoreProgress();
+            }
+
+            // Optional: If your SharkController has a method to back off (e.g. ResetShark()), call it here!
+            // if (sharkController != null) sharkController.ResetShark();
+
+            Time.timeScale = 1f;
+            onRevived?.Invoke(); // Automatically hides the Game Over panel
+            Debug.Log("Extra life used! Game continues. Remaining lives: " + extraLives);
         }
-
-        // Optional: If your SharkController has a method to back off (e.g. ResetShark()), call it here!
-        // if (sharkController != null) sharkController.ResetShark();
-
-        Time.timeScale = 1f; 
-        onRevived?.Invoke(); // Automatically hides the Game Over panel
-        Debug.Log("Extra life used! Game continues. Remaining lives: " + extraLives);
+        else
+        {
+            Debug.Log("No extra lives left!");
+            TriggerTrueGameOver();
+        }
     }
-    else
-    {
-        Debug.Log("No extra lives left!");
-        TriggerTrueGameOver();
-    }
-}
-
 
     // Reloads the scene, which resets everything at once
     public void Restart()
@@ -289,6 +329,4 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
-
-
 }
