@@ -1,0 +1,104 @@
+using System.Collections;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+//this file tests character typing matching etc.etc,
+
+public class TypingTests
+{
+    GameObject testObj;
+    WordManager wordManager;
+    TypingInput typingInput;
+
+    [SetUp]
+    public void Setup()
+    {
+        testObj = new GameObject("TypingSystem");
+        testObj.SetActive(false); // Disable the GameObject to prevent Start() from being called automatically
+
+        wordManager = testObj.AddComponent<WordManager>();
+        typingInput = testObj.AddComponent<TypingInput>();
+
+        TextAsset testPassages = new TextAsset("shark\n\nswims and\n\nfish");
+        typeof(WordManager).GetField("passagesFile", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(wordManager, testPassages);
+
+        testObj.SetActive(true); //triggers awake()
+    }
+
+    [TearDown]
+    public void Teardown()
+    {
+        Object.DestroyImmediate(testObj);
+    }
+
+    [UnityTest]
+    public IEnumerator WordsFillQueue()
+    {
+        yield return null; // Wait for one frame to allow Start() to complete
+
+        string firstWord = wordManager.CurrentWord;
+        Assert.IsFalse(string.IsNullOrEmpty(firstWord));
+
+        string peeked = wordManager.PeekWord(1);
+        Assert.IsFalse(string.IsNullOrEmpty(peeked));
+
+        wordManager.NextWord();
+        Assert.AreEqual(peeked, wordManager.CurrentWord);
+    }
+
+    [UnityTest]
+    public IEnumerator TypingInputMatchesWord()
+    {
+        yield return null; // Wait for one frame to allow Start() to complete
+
+        MethodInfo charTyped = typeof(TypingInput).GetMethod("CharTyped", BindingFlags.NonPublic | BindingFlags.Instance);
+        string target = wordManager.CurrentWord;
+        int correctCount = 0;
+        int mistakeCount = 0;
+        bool completed = false;
+
+        typingInput.onCorrectChar += () => correctCount++;
+        typingInput.onMistake += (c) => mistakeCount++;
+        typingInput.onWordCompleted += () => completed = true;
+
+        //space is ignored
+        charTyped.Invoke(typingInput, new object[] { ' ' });
+        Assert.AreEqual(0, correctCount);
+
+        //incorrect char triggers mistake
+        char incorrectChar = target[0] == 'a' ? 'b' : 'a';
+        charTyped.Invoke(typingInput, new object[] { incorrectChar });
+        Assert.AreEqual(1, mistakeCount);
+        Assert.AreEqual(0, typingInput.LettersTyped);
+
+        //typing word correctly marks complete and moves on
+        for (int i = 0; i < target.Length; i++)
+        {
+            charTyped.Invoke(typingInput, new object[] { target[i] });
+        }
+        Assert.IsTrue(completed);
+        Assert.AreEqual(target.Length, correctCount);
+        Assert.AreEqual(0, typingInput.LettersTyped); //resets for the next word
+    }
+
+    [UnityTest]
+    public IEnumerator SaveLetterProgress()
+    {
+       yield return null; // Wait for one frame to allow Start() to complete
+
+       MethodInfo charTyped = typeof(TypingInput).GetMethod("CharTyped", BindingFlags.NonPublic | BindingFlags.Instance);
+       
+       string target = wordManager.CurrentWord;
+       charTyped.Invoke(typingInput, new object[] { target[0] });
+       Assert.AreEqual(1, typingInput.LettersTyped);
+
+       typingInput.SaveProgress();
+       charTyped.Invoke(typingInput, new object[] { target[1] });
+       Assert.AreEqual(2, typingInput.LettersTyped);
+
+       typingInput.RestoreProgress();
+       Assert.AreEqual(1, typingInput.LettersTyped);
+    }
+}
