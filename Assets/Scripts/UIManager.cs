@@ -18,11 +18,19 @@ public class UIManager : MonoBehaviour
     [SerializeField] Color mistakeColor = new Color(1f, 0.25f, 0.25f);  // flash on a wrong letter
     [SerializeField] float flashTime = 0.15f;                           // seconds the red lasts
 
-    [Header("Score and game over")]
+        [Header("Score and game over")]
     [SerializeField] TMP_Text scoreText;
     [SerializeField] TMP_Text coinsText;
     [SerializeField] GameObject gameOverPanel;  // hidden until the game ends
     [SerializeField] TMP_Text finalScoreText;   // text on the game over panel
+    [SerializeField] GameObject extraLifeButton;
+
+
+
+    [Header("Power-Ups")]
+    [SerializeField] TMP_Text doubleCoinText;
+    [SerializeField] TMP_Text extraLivesText;
+    [SerializeField] TMP_Text skipWordText;
 
     string currentWord = "";
     float redUntil;      // the time when the red flash ends
@@ -43,6 +51,7 @@ public class UIManager : MonoBehaviour
         gameManager.onScoreChanged += ShowScore;
         gameManager.onGameOver += ShowGameOver;
         gameManager.onCoinsChanged += ShowCoins;
+        gameManager.onRevived += HideGameOver;
     }
 
     void OnDisable()
@@ -53,6 +62,7 @@ public class UIManager : MonoBehaviour
         gameManager.onScoreChanged -= ShowScore;
         gameManager.onGameOver -= ShowGameOver;
         gameManager.onCoinsChanged -= ShowCoins;
+        gameManager.onRevived -= HideGameOver;
     }
 
     void Update()
@@ -62,6 +72,14 @@ public class UIManager : MonoBehaviour
         {
             flashing = false;
             DrawWord(typingInput.LettersTyped);
+        }
+
+        // Update power-up counts from GameManager
+        if (gameManager != null)
+        {
+            if (doubleCoinText != null) doubleCoinText.text = "2x Coins: " + gameManager.doubleCoinTokens;
+            if (extraLivesText != null) extraLivesText.text = "Lives: " + gameManager.extraLives;
+            if (skipWordText != null) skipWordText.text = "Skips: " + gameManager.skipWordTokens;
         }
     }
 
@@ -133,9 +151,19 @@ public class UIManager : MonoBehaviour
     void ShowGameOver()
     {
         finalScoreText.text = "Game Over\nScore: " + gameManager.Score +
-                      "\nCoins: " + gameManager.Coins +
-                      "\nPress Enter to restart";
+                  "\nCoins: " + gameManager.Coins +
+                  (gameManager.extraLives > 0 ? "" : "\nPress Enter to restart");
         gameOverPanel.SetActive(true);
+
+        if (extraLifeButton != null)
+        {
+            extraLifeButton.SetActive(gameManager.extraLives > 0);
+        }
+    }
+
+    void HideGameOver()
+    {
+        gameOverPanel.SetActive(false);
     }
 
     void ShowCoins(int coins)

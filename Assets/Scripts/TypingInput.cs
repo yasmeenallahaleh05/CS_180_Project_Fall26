@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(WordManager))]
 public class TypingInput : MonoBehaviour
 {
+    public static TypingInput Instance { get; private set; }
     
     public event Action onCorrectLetter;   // the fish flaps
     public event Action onMistake;         // the shark gets closer
@@ -39,6 +40,19 @@ public class TypingInput : MonoBehaviour
     {
         target = word;
         LettersTyped = 0;
+    }
+
+    private int savedLettersTyped = 0;
+
+    public void SaveProgress()
+    {
+        savedLettersTyped = LettersTyped; // Save how many letters you got right
+    }
+
+    public void RestoreProgress()
+    {
+        LettersTyped = savedLettersTyped; // Put your letter progress back
+       
     }
 
     // Called by the keyboard's onTextInput event with each typed character.
