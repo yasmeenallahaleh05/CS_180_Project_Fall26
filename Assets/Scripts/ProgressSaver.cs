@@ -3,7 +3,7 @@ using Firebase.Firestore;
 using UnityEngine;
 
 // Put on any object in the GAME scene. When a run ends it
-// adds the coins collected to the player's saved total
+// saves the player's PlayerData (wallet now includes this run's coins, power-ups, skins)
 // updates topScore if the score is higher than the saved top score
 public class ProgressSaver : MonoBehaviour
 {
@@ -19,6 +19,10 @@ public class ProgressSaver : MonoBehaviour
 
     async void Save()
     {
+        // Read these before any await: pressing Enter reloads the scene while the save is still running
+        int coins = gameManager.Coins;   // coins collected this run (already added to PlayerData.Coins by GameManager)
+        int score = gameManager.Score;   // final score this run
+
         try
         {
             await FirebaseService.Init();
@@ -28,23 +32,18 @@ public class ProgressSaver : MonoBehaviour
                 return;
             }
 
-            int coins = gameManager.Coins;   // coins collected this run
-            int score = gameManager.Score;   // final score this run
-
             // Read the saved top score so we only overwrite it when beaten
             var data = await FirebaseService.GetUser(FirebaseService.MyUid);
             long best = 0;
             if (data != null && data.TryGetValue("topScore", out var v) && v != null)
                 best = System.Convert.ToInt64(v);
 
-            var changes = new Dictionary<string, object>();
-            if (coins > 0) changes["coins"] = FieldValue.Increment(coins);   // adds to the saved total
+            // Absolute values from PlayerData (wallet, power-ups, skins), so nothing is counted twice
+            var changes = FirebaseService.PlayerDataFields();
             if (score > best) changes["topScore"] = score;
 
-            if (changes.Count == 0) return;
-
             await FirebaseService.EditUser(FirebaseService.MyUid, changes);
-            Debug.Log($"Saved: +{coins} coins" + (score > best ? $", new top score {score}" : ""));
+            Debug.Log($"Saved: +{coins} coins (total {PlayerData.Coins})" + (score > best ? $", new top score {score}" : ""));
         }
         catch (System.Exception e)
         {

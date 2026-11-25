@@ -36,8 +36,6 @@ public class Shop : MonoBehaviour
 
     public void BuyOrEquipSkin(string skinId)
     {
-        if (GameManager.Instance == null) return;
-
         SkinButtonSlot slot = skinSlots.Find(s => s.skinId == skinId);
         if (slot == null)
         {
@@ -45,15 +43,17 @@ public class Shop : MonoBehaviour
             return;
         }
 
-        if (GameManager.Instance.HasSkin(skinId))
+        if (PlayerData.HasSkin(skinId))
         {
-            GameManager.Instance.EquipSkin(skinId);
+            PlayerData.EquipSkin(skinId);
+            SaveProgress();
             Debug.Log("Equipped skin: " + skinId);
         }
-        else if (GameManager.Instance.Coins >= slot.price)
+        else if (PlayerData.TrySpendCoins(slot.price))
         {
-            GameManager.Instance.AddCoins(-slot.price);
-            GameManager.Instance.UnlockAndEquipSkin(skinId);
+            PlayerData.UnlockSkin(skinId);
+            PlayerData.EquipSkin(skinId);
+            SaveProgress();
             Debug.Log("Purchased and equipped skin: " + skinId);
         }
         else
@@ -66,8 +66,6 @@ public class Shop : MonoBehaviour
 
     public void RefreshSkinButtons()
     {
-        if (GameManager.Instance == null) return;
-
         foreach (SkinButtonSlot slot in skinSlots)
         {
             Image targetImage = slot.buttonImage != null
@@ -76,7 +74,7 @@ public class Shop : MonoBehaviour
 
             if (targetImage == null) continue;
 
-            bool isEquipped = GameManager.Instance.equippedSkinId == slot.skinId;
+            bool isEquipped = PlayerData.EquippedSkinId == slot.skinId;
             if (isEquipped && slot.equippedSprite != null)
             {
                 targetImage.sprite = slot.equippedSprite;
@@ -91,14 +89,12 @@ public class Shop : MonoBehaviour
     // BUY DOUBLE COIN POWER-UP
     public void BuyDoubleCoin()
     {
-        if (GameManager.Instance == null) return;
-
-        if (GameManager.Instance.Coins >= doubleCoinPrice)
+        if (PlayerData.TrySpendCoins(doubleCoinPrice))
         {
-            GameManager.Instance.AddCoins(-doubleCoinPrice);
-            GameManager.Instance.doubleCoinTokens++;
+            PlayerData.DoubleCoinTokens++;
+            SaveProgress();
 
-            Debug.Log("Purchased Double Coin! Total tokens: " + GameManager.Instance.doubleCoinTokens);
+            Debug.Log("Purchased Double Coin! Total tokens: " + PlayerData.DoubleCoinTokens);
         }
         else
         {
@@ -109,14 +105,12 @@ public class Shop : MonoBehaviour
     // BUY EXTRA LIFE
     public void BuyExtraLife()
     {
-        if (GameManager.Instance == null) return;
-
-        if (GameManager.Instance.Coins >= extraLifePrice)
+        if (PlayerData.TrySpendCoins(extraLifePrice))
         {
-            GameManager.Instance.AddCoins(-extraLifePrice);
-            GameManager.Instance.extraLives++;
+            PlayerData.ExtraLives++;
+            SaveProgress();
 
-            Debug.Log("Purchased Extra Life! Total extra lives: " + GameManager.Instance.extraLives);
+            Debug.Log("Purchased Extra Life! Total extra lives: " + PlayerData.ExtraLives);
         }
         else
         {
@@ -127,18 +121,22 @@ public class Shop : MonoBehaviour
     // BUY SKIP A WORD
     public void BuySkipWord()
     {
-        if (GameManager.Instance == null) return;
-
-        if (GameManager.Instance.Coins >= skipWordPrice)
+        if (PlayerData.TrySpendCoins(skipWordPrice))
         {
-            GameManager.Instance.AddCoins(-skipWordPrice);
-            GameManager.Instance.skipWordTokens++;
+            PlayerData.SkipWordTokens++;
+            SaveProgress();
 
-            Debug.Log("Purchased Skip Word token! Total skip tokens: " + GameManager.Instance.skipWordTokens);
+            Debug.Log("Purchased Skip Word token! Total skip tokens: " + PlayerData.SkipWordTokens);
         }
         else
         {
             Debug.Log("Not enough coins to buy Skip Word!");
         }
+    }
+
+    // Saves to Firebase in the background. Does nothing if not logged in.
+    void SaveProgress()
+    {
+        _ = FirebaseService.SavePlayerData();
     }
 }

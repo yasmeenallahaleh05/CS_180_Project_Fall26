@@ -32,10 +32,7 @@ public class FishController : MonoBehaviour
 
     void Start()
     {
-        if (GameManager.Instance != null)
-        {
-            ApplySkin(GameManager.Instance.equippedSkinId);
-        }
+        ApplySkin(PlayerData.EquippedSkinId);
     }
 
     void OnEnable()

@@ -152,7 +152,7 @@ public class UIManager : MonoBehaviour
     {
         finalScoreText.text = "Game Over\nScore: " + gameManager.Score +
                   "\nCoins: " + gameManager.Coins +
-                  (gameManager.extraLives > 0 ? "" : "\nPress Enter to restart");
+                  (gameManager.extraLives > 0 ? "\nUse an extra life, or press Enter to restart" : "\nPress Enter to restart");
         gameOverPanel.SetActive(true);
 
         if (extraLifeButton != null)

@@ -19,45 +19,27 @@ public class PlayerStatsHUD : MonoBehaviour
     {
         RefreshDisplay();
 
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.onCoinsChanged += HandleCoinsChanged;
-        }
+        // PlayerData fires this on every buy, use, or load, so no GameManager is needed
+        PlayerData.onChanged += RefreshDisplay;
     }
 
     private void OnDisable()
     {
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.onCoinsChanged -= HandleCoinsChanged;
-        }
-    }
-
-    private void Update()
-    {
-        // Keeps token counts synced even if a power-up is used or bought without firing onCoinsChanged
-        RefreshDisplay();
-    }
-
-    private void HandleCoinsChanged(int newCoins)
-    {
-        RefreshDisplay();
+        PlayerData.onChanged -= RefreshDisplay;
     }
 
     public void RefreshDisplay()
     {
-        if (GameManager.Instance == null) return;
-
         if (coinsText != null)
-            coinsText.text = coinsPrefix + GameManager.Instance.Coins;
+            coinsText.text = coinsPrefix + PlayerData.Coins;
 
         if (doubleCoinTokensText != null)
-            doubleCoinTokensText.text = doubleCoinPrefix + GameManager.Instance.doubleCoinTokens;
+            doubleCoinTokensText.text = doubleCoinPrefix + PlayerData.DoubleCoinTokens;
 
         if (extraLivesText != null)
-            extraLivesText.text = extraLivesPrefix + GameManager.Instance.extraLives;
+            extraLivesText.text = extraLivesPrefix + PlayerData.ExtraLives;
 
         if (skipWordTokensText != null)
-            skipWordTokensText.text = skipWordPrefix + GameManager.Instance.skipWordTokens;
+            skipWordTokensText.text = skipWordPrefix + PlayerData.SkipWordTokens;
     }
 }

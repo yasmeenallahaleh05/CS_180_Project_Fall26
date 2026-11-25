@@ -29,20 +29,22 @@ public class GameManager : MonoBehaviour
     [SerializeField] int maxMistakes = 4;
 
     [Header("Power-Up Inventory")]
-    public int doubleCoinTokens = 0;
-    public int extraLives = 0;
-    public int skipWordTokens = 0;
     [SerializeField] float doubleCoinsDuration = 20f;
 
-    [Header("Skins")]
-    public HashSet<string> unlockedSkins = new HashSet<string>();
-    public string equippedSkinId = "default";
+    // Inventory and skins live in PlayerData so they survive scene changes. These forward to it.
+    public int doubleCoinTokens { get => PlayerData.DoubleCoinTokens; set => PlayerData.DoubleCoinTokens = value; }
+    public int extraLives { get => PlayerData.ExtraLives; set => PlayerData.ExtraLives = value; }
+    public int skipWordTokens { get => PlayerData.SkipWordTokens; set => PlayerData.SkipWordTokens = value; }
+
+    // Skins
+    public HashSet<string> unlockedSkins => PlayerData.UnlockedSkins;
+    public string equippedSkinId => PlayerData.EquippedSkinId;
 
     public event Action<int> onScoreChanged;         // passes the new score
     public event Action onGameStarted;               // the first correct letter was typed
     public event Action onGameOver;
     public event Action<int> onCoinsChanged;
-    public int Coins { get; private set; }
+    public int Coins { get; private set; }           // coins collected THIS run (the wallet is PlayerData.Coins)
     public int Score => Mathf.FloorToInt(score);
     public bool HasStarted { get; private set; }
     public bool IsGameOver { get; private set; }
@@ -57,6 +59,7 @@ public class GameManager : MonoBehaviour
     float score;
     int lastSentScore = -1;
     int currMistakes = 0;
+    bool coinsBanked;    // true once this run's coins were added to PlayerData.Coins
 
     void Awake()
     {
@@ -66,6 +69,7 @@ public class GameManager : MonoBehaviour
 
     void OnDestroy()
     {
+        BankRunCoins(); // leaving the scene mid-run still keeps the coins
         if (Instance == this) Instance = null;
     }
 
@@ -102,9 +106,10 @@ public class GameManager : MonoBehaviour
     {
         if (IsGameOver)
         {
-            // Only allow quick Enter-restart if they have no extra lives left
-            if (extraLives <= 0 && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
+            // Enter = restart without reviving. With extra lives left the run isn't truly over yet, so end it first (banks coins, saves progress)
+            if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
             {
+                if (extraLives > 0) TriggerTrueGameOver();
                 Restart();
             }
             return;
@@ -143,25 +148,29 @@ public class GameManager : MonoBehaviour
         onCoinsChanged?.Invoke(Coins);
     }
 
+    // Adds this run's coins to the wallet. Only does something the first time.
+    void BankRunCoins()
+    {
+        if (coinsBanked) return;
+        coinsBanked = true;
+        if (Coins > 0) PlayerData.Coins += Coins;
+    }
+
     public bool HasSkin(string skinId)
     {
-        return string.IsNullOrEmpty(skinId) || skinId == "default" || unlockedSkins.Contains(skinId);
+        return PlayerData.HasSkin(skinId);
     }
 
     public void UnlockAndEquipSkin(string skinId)
     {
-        if (!string.IsNullOrEmpty(skinId))
-        {
-            unlockedSkins.Add(skinId);
-            equippedSkinId = skinId;
-        }
+        PlayerData.UnlockSkin(skinId);
+        PlayerData.EquipSkin(skinId);
         ApplyEquippedSkin();
     }
 
     public void EquipSkin(string skinId)
     {
-        if (!HasSkin(skinId)) return;
-        equippedSkinId = string.IsNullOrEmpty(skinId) ? "default" : skinId;
+        if (!PlayerData.EquipSkin(skinId)) return;
         ApplyEquippedSkin();
     }
 
@@ -299,6 +308,7 @@ public class GameManager : MonoBehaviour
 
     public void TriggerTrueGameOver()
     {
+        BankRunCoins(); // before the event, so ProgressSaver saves the new wallet total
         onTrueGameOver?.Invoke();
     }
 
