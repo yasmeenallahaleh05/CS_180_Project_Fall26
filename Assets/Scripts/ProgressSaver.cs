@@ -44,6 +44,9 @@ public class ProgressSaver : MonoBehaviour
             if (changes.Count == 0) return;
 
             await FirebaseService.EditUser(FirebaseService.MyUid, changes);
+
+            // A new top score can change everyone's position, so refresh the "leaderboard" field for all players
+            if (score > best) await FirebaseService.RefreshRanks();
             Debug.Log($"Saved: +{coins} coins" + (score > best ? $", new top score {score}" : ""));
         }
         catch (System.Exception e)
