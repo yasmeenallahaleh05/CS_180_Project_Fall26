@@ -32,7 +32,13 @@ public class UIManager : MonoBehaviour
     [SerializeField] TMP_Text extraLivesText;
     [SerializeField] TMP_Text skipWordText;
 
+    [Header("Difficulty")]
+    [SerializeField] TMP_Text levelText;        // small text, e.g. "Level 3  -  Speed 1.5x"
+    [SerializeField] TMP_Text speedUpText;      // big "SPEED UP!" in the middle, hidden until a level up
+    [SerializeField] float speedUpShowTime = 1f;
+
     string currentWord = "";
+    float speedUpUntil;  // unscaled time when the SPEED UP! message hides
     float redUntil;      // the time when the red flash ends
     bool flashing;
 
@@ -41,6 +47,12 @@ public class UIManager : MonoBehaviour
         if (coinsText != null) coinsText.text = "Coins: 0";
         gameOverPanel.SetActive(false);
         scoreText.text = "0";
+        if (speedUpText != null) speedUpText.gameObject.SetActive(false);
+    }
+
+    void Start()
+    {
+        ShowLevel(gameManager.Level);
     }
 
     void OnEnable()
@@ -52,6 +64,7 @@ public class UIManager : MonoBehaviour
         gameManager.onGameOver += ShowGameOver;
         gameManager.onCoinsChanged += ShowCoins;
         gameManager.onRevived += HideGameOver;
+        gameManager.onLevelChanged += OnLevelUp;
     }
 
     void OnDisable()
@@ -63,6 +76,7 @@ public class UIManager : MonoBehaviour
         gameManager.onGameOver -= ShowGameOver;
         gameManager.onCoinsChanged -= ShowCoins;
         gameManager.onRevived -= HideGameOver;
+        gameManager.onLevelChanged -= OnLevelUp;
     }
 
     void Update()
@@ -72,6 +86,12 @@ public class UIManager : MonoBehaviour
         {
             flashing = false;
             DrawWord(typingInput.LettersTyped);
+        }
+
+        // Hide SPEED UP! after its time. unscaled so it still hides if the game freezes
+        if (speedUpText != null && speedUpText.gameObject.activeSelf && Time.unscaledTime >= speedUpUntil)
+        {
+            speedUpText.gameObject.SetActive(false);
         }
 
         // Update power-up counts from GameManager
@@ -169,5 +189,25 @@ public class UIManager : MonoBehaviour
     void ShowCoins(int coins)
     {
         if (coinsText != null) coinsText.text = "Coins: " + coins;
+    }
+
+    // ---------- Difficulty ----------
+
+    // Called by GameManager's onLevelChanged event
+    void OnLevelUp(int level)
+    {
+        ShowLevel(level);
+
+        if (speedUpText != null)
+        {
+            speedUpText.text = "SPEED UP!";
+            speedUpText.gameObject.SetActive(true);
+            speedUpUntil = Time.unscaledTime + speedUpShowTime;
+        }
+    }
+
+    void ShowLevel(int level)
+    {
+        if (levelText != null) levelText.text = "Level " + level + "  -  Speed " + gameManager.LevelSpeed.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "x";
     }
 }

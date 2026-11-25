@@ -24,6 +24,7 @@ public class GameManager : MonoBehaviour
     [Header("Difficulty")]
     [SerializeField] float speedUpPerPoint = 0.005f; // 200 points = twice as fast
     [SerializeField] float maxSpeedMultiplier = 2.5f;
+    [SerializeField] float levelStep = 0.25f;        // +1 level every time the speed multiplier rises by this much
 
     [Header("Mistakes")]
     [SerializeField] int maxMistakes = 4;
@@ -45,6 +46,10 @@ public class GameManager : MonoBehaviour
     public event Action onGameOver;
     public event Action<int> onCoinsChanged;
     public int Coins { get; private set; }           // coins collected THIS run (the wallet is PlayerData.Coins)
+    public int UnbankedCoins => coinsBanked ? 0 : Coins;   // this run's coins not yet added to PlayerData.Coins
+    public event Action<int> onLevelChanged;         // passes the new level when it goes up
+    public int Level { get; private set; } = 1;
+    public float LevelSpeed => Mathf.Min(1f + (Level - 1) * levelStep, maxSpeedMultiplier);   // speed multiplier this level started at
     public int Score => Mathf.FloorToInt(score);
     public bool HasStarted { get; private set; }
     public bool IsGameOver { get; private set; }
@@ -249,6 +254,12 @@ public class GameManager : MonoBehaviour
             {
                 Debug.LogWarning("WordManager Instance could not be found!");
             }
+
+            // Big flap and the shark backs off, as a reward for the skip
+            FishController fish = FindFirstObjectByType<FishController>();
+            if (fish != null) fish.SkipBoost();
+
+            if (sharkController != null) sharkController.ResetShark();
         }
         else
         {
@@ -269,6 +280,19 @@ public class GameManager : MonoBehaviour
         {
             lastSentScore = Score;
             onScoreChanged?.Invoke(Score);
+            UpdateLevel();
+        }
+    }
+
+    // Level 1 at the start, +1 per levelStep of speed multiplier. Stops at the cap because SpeedMultiplier does
+    void UpdateLevel()
+    {
+        if (levelStep <= 0f) return;
+        int newLevel = 1 + Mathf.FloorToInt((SpeedMultiplier - 1f) / levelStep + 0.0001f); // tiny bit so 1.5 / 0.25 isn't 5.9999
+        if (newLevel > Level)
+        {
+            Level = newLevel;
+            onLevelChanged?.Invoke(Level);
         }
     }
 

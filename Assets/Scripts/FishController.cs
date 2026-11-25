@@ -13,6 +13,7 @@ public struct FishSkin
 public class FishController : MonoBehaviour
 {
     [SerializeField] float flapStrength = 2f;   // upward speed given by each correct letter
+    [SerializeField] float skipBoostStrength = 5f;   // upward speed from using a Skip Word token (about 2.5x a flap)
     [SerializeField] TypingInput typingInput;
 
     [Header("Skins")]
@@ -55,6 +56,12 @@ public class FishController : MonoBehaviour
     public void Flap()
     {
         rb.linearVelocity = new Vector2(0f, flapStrength);
+    }
+
+    // Called by GameManager.UseSkipWord when a skip token is used: one big flap
+    public void SkipBoost()
+    {
+        rb.linearVelocity = new Vector2(0f, skipBoostStrength);
     }
 
     // Floor and ceiling (normal colliders)

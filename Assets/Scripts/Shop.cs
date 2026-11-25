@@ -39,7 +39,8 @@ public class Shop : MonoBehaviour
         SkinButtonSlot slot = skinSlots.Find(s => s.skinId == skinId);
         if (slot == null)
         {
-            Debug.LogWarning("No SkinButtonSlot found for skinId: " + skinId);
+            Debug.LogWarning("No SkinButtonSlot found for skinId: [" + skinId + "] on " + gameObject.name +
+                 ". Slots here: " + string.Join(", ", skinSlots.ConvertAll(s => "[" + s.skinId + "]")));
             return;
         }
 
