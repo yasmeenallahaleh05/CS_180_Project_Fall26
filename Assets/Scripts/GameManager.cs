@@ -115,6 +115,13 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        // Power-up hotkeys while the run is going: Tab = skip word, Left Ctrl = double coins
+        if (HasStarted && Keyboard.current != null)
+        {
+            if (Keyboard.current.tabKey.wasPressedThisFrame) UseSkipWord();
+            if (Keyboard.current.leftCtrlKey.wasPressedThisFrame) ActivateDoubleCoins();
+        }
+
         score += pointsPerSecond * Time.deltaTime;
         SendScoreIfChanged();
     }
