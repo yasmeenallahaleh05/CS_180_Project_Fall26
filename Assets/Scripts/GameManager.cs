@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
@@ -176,6 +177,7 @@ public class GameManager : MonoBehaviour
     // Double Coin Power Up
     public void ActivateDoubleCoins()
     {
+        ClearSelectedButton();
         if (IsGameOver) return;
 
         // Check if the player actually has tokens purchased from the shop
@@ -213,6 +215,7 @@ public class GameManager : MonoBehaviour
     // Skip Word Power Up
     public void UseSkipWord()
     {
+        ClearSelectedButton();
         if (IsGameOver) return;
 
         // Check if the player owns any skip tokens
@@ -235,6 +238,12 @@ public class GameManager : MonoBehaviour
         {
             Debug.Log("No Skip Word tokens left! Buy more in the shop.");
         }
+    }
+
+    // Power-up buttons stay selected after a click, so Enter/Space while typing would click them again
+    void ClearSelectedButton()
+    {
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 
     // Only fire the event when the whole number score changes, not every frame
@@ -296,6 +305,7 @@ public class GameManager : MonoBehaviour
     // EXTRA LIFE POWER-UP
     public void TryUseExtraLife()
     {
+        ClearSelectedButton();
         if (!IsGameOver) return;
 
         if (extraLives > 0)

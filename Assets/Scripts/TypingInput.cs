@@ -20,6 +20,7 @@ public class TypingInput : MonoBehaviour
 
     void Awake()
     {
+        Instance = this;
         wordManager = GetComponent<WordManager>();
     }
 
