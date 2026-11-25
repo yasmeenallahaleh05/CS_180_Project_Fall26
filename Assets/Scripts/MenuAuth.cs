@@ -56,6 +56,7 @@ public class MenuAuth : MonoBehaviour
     public void Logout()
     {
         FirebaseService.Logout();
+        PlayerData.Reset();
 
         userText.gameObject.SetActive(false);
         if (logoutButton != null) logoutButton.SetActive(false);
@@ -114,6 +115,9 @@ public class MenuAuth : MonoBehaviour
     {
         var data = await FirebaseService.GetUser(FirebaseService.MyUid);
         if (data == null) return;
+
+        // Used after login, signup and auto-login. Only loads the first time for this user
+        FirebaseService.LoadPlayerData(data);
 
         userText.text = "User: " + data["username"];
         userText.gameObject.SetActive(true);

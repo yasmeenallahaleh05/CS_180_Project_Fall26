@@ -7,7 +7,6 @@ public class Coin : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        Debug.Log("Coin touched by " + other.gameObject.name);
         // Only the fish can collect coins
         if (other.GetComponent<FishController>() == null) return;
 

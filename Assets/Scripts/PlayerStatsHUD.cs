@@ -15,49 +15,57 @@ public class PlayerStatsHUD : MonoBehaviour
     [SerializeField] private string extraLivesPrefix = "Lives: ";
     [SerializeField] private string skipWordPrefix = "Skip: ";
 
+    private GameManager gameManager;   // only in the Game scene, for this run's coins
+
     private void OnEnable()
     {
+        // PlayerData fires this on every buy, use, or load, so no GameManager is needed
+        PlayerData.onChanged += RefreshDisplay;
+        HookGameManager();
         RefreshDisplay();
+    }
 
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.onCoinsChanged += HandleCoinsChanged;
-        }
+    private void Start()
+    {
+        // GameManager.Instance may not be set yet in OnEnable, depending on script order
+        HookGameManager();
+        RefreshDisplay();
     }
 
     private void OnDisable()
     {
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.onCoinsChanged -= HandleCoinsChanged;
-        }
+        PlayerData.onChanged -= RefreshDisplay;
+        if (gameManager != null) gameManager.onCoinsChanged -= HandleCoinsChanged;
+        gameManager = null;
     }
 
-    private void Update()
+    private void HookGameManager()
     {
-        // Keeps token counts synced even if a power-up is used or bought without firing onCoinsChanged
-        RefreshDisplay();
+        if (gameManager != null || GameManager.Instance == null) return;
+        gameManager = GameManager.Instance;
+        gameManager.onCoinsChanged += HandleCoinsChanged;
     }
 
-    private void HandleCoinsChanged(int newCoins)
+    private void HandleCoinsChanged(int runCoins)
     {
         RefreshDisplay();
     }
 
     public void RefreshDisplay()
     {
-        if (GameManager.Instance == null) return;
+        // Saved coins plus this run's coins that GameManager hasn't banked yet (0 once banked, so nothing counts twice)
+        int unbanked = gameManager != null ? gameManager.UnbankedCoins : 0;
 
         if (coinsText != null)
-            coinsText.text = coinsPrefix + GameManager.Instance.Coins;
+            coinsText.text = coinsPrefix + (PlayerData.Coins + unbanked);
 
         if (doubleCoinTokensText != null)
-            doubleCoinTokensText.text = doubleCoinPrefix + GameManager.Instance.doubleCoinTokens;
+            doubleCoinTokensText.text = doubleCoinPrefix + PlayerData.DoubleCoinTokens;
 
         if (extraLivesText != null)
-            extraLivesText.text = extraLivesPrefix + GameManager.Instance.extraLives;
+            extraLivesText.text = extraLivesPrefix + PlayerData.ExtraLives;
 
         if (skipWordTokensText != null)
-            skipWordTokensText.text = skipWordPrefix + GameManager.Instance.skipWordTokens;
+            skipWordTokensText.text = skipWordPrefix + PlayerData.SkipWordTokens;
     }
 }

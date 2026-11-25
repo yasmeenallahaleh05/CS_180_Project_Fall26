@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
@@ -23,25 +24,32 @@ public class GameManager : MonoBehaviour
     [Header("Difficulty")]
     [SerializeField] float speedUpPerPoint = 0.005f; // 200 points = twice as fast
     [SerializeField] float maxSpeedMultiplier = 2.5f;
+    [SerializeField] float levelStep = 0.25f;        // +1 level every time the speed multiplier rises by this much
 
     [Header("Mistakes")]
     [SerializeField] int maxMistakes = 4;
 
     [Header("Power-Up Inventory")]
-    public int doubleCoinTokens = 0;
-    public int extraLives = 0;
-    public int skipWordTokens = 0;
     [SerializeField] float doubleCoinsDuration = 20f;
 
-    [Header("Skins")]
-    public HashSet<string> unlockedSkins = new HashSet<string>();
-    public string equippedSkinId = "default";
+    // Inventory and skins live in PlayerData so they survive scene changes. These forward to it.
+    public int doubleCoinTokens { get => PlayerData.DoubleCoinTokens; set => PlayerData.DoubleCoinTokens = value; }
+    public int extraLives { get => PlayerData.ExtraLives; set => PlayerData.ExtraLives = value; }
+    public int skipWordTokens { get => PlayerData.SkipWordTokens; set => PlayerData.SkipWordTokens = value; }
+
+    // Skins
+    public HashSet<string> unlockedSkins => PlayerData.UnlockedSkins;
+    public string equippedSkinId => PlayerData.EquippedSkinId;
 
     public event Action<int> onScoreChanged;         // passes the new score
     public event Action onGameStarted;               // the first correct letter was typed
     public event Action onGameOver;
     public event Action<int> onCoinsChanged;
-    public int Coins { get; private set; }
+    public int Coins { get; private set; }           // coins collected THIS run (the wallet is PlayerData.Coins)
+    public int UnbankedCoins => coinsBanked ? 0 : Coins;   // this run's coins not yet added to PlayerData.Coins
+    public event Action<int> onLevelChanged;         // passes the new level when it goes up
+    public int Level { get; private set; } = 1;
+    public float LevelSpeed => Mathf.Min(1f + (Level - 1) * levelStep, maxSpeedMultiplier);   // speed multiplier this level started at
     public int Score => Mathf.FloorToInt(score);
     public bool HasStarted { get; private set; }
     public bool IsGameOver { get; private set; }
@@ -56,6 +64,7 @@ public class GameManager : MonoBehaviour
     float score;
     int lastSentScore = -1;
     int currMistakes = 0;
+    bool coinsBanked;    // true once this run's coins were added to PlayerData.Coins
 
     void Awake()
     {
@@ -65,6 +74,7 @@ public class GameManager : MonoBehaviour
 
     void OnDestroy()
     {
+        BankRunCoins(); // leaving the scene mid-run still keeps the coins
         if (Instance == this) Instance = null;
     }
 
@@ -101,12 +111,20 @@ public class GameManager : MonoBehaviour
     {
         if (IsGameOver)
         {
-            // Only allow quick Enter-restart if they have no extra lives left
-            if (extraLives <= 0 && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
+            // Enter = restart without reviving. With extra lives left the run isn't truly over yet, so end it first (banks coins, saves progress)
+            if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
             {
+                if (extraLives > 0) TriggerTrueGameOver();
                 Restart();
             }
             return;
+        }
+
+        // Power-up hotkeys while the run is going: Tab = skip word, Left Ctrl = double coins
+        if (HasStarted && Keyboard.current != null)
+        {
+            if (Keyboard.current.tabKey.wasPressedThisFrame) UseSkipWord();
+            if (Keyboard.current.leftCtrlKey.wasPressedThisFrame) ActivateDoubleCoins();
         }
 
         score += pointsPerSecond * Time.deltaTime;
@@ -142,25 +160,29 @@ public class GameManager : MonoBehaviour
         onCoinsChanged?.Invoke(Coins);
     }
 
+    // Adds this run's coins to the wallet. Only does something the first time.
+    void BankRunCoins()
+    {
+        if (coinsBanked) return;
+        coinsBanked = true;
+        if (Coins > 0) PlayerData.Coins += Coins;
+    }
+
     public bool HasSkin(string skinId)
     {
-        return string.IsNullOrEmpty(skinId) || skinId == "default" || unlockedSkins.Contains(skinId);
+        return PlayerData.HasSkin(skinId);
     }
 
     public void UnlockAndEquipSkin(string skinId)
     {
-        if (!string.IsNullOrEmpty(skinId))
-        {
-            unlockedSkins.Add(skinId);
-            equippedSkinId = skinId;
-        }
+        PlayerData.UnlockSkin(skinId);
+        PlayerData.EquipSkin(skinId);
         ApplyEquippedSkin();
     }
 
     public void EquipSkin(string skinId)
     {
-        if (!HasSkin(skinId)) return;
-        equippedSkinId = string.IsNullOrEmpty(skinId) ? "default" : skinId;
+        if (!PlayerData.EquipSkin(skinId)) return;
         ApplyEquippedSkin();
     }
 
@@ -176,6 +198,7 @@ public class GameManager : MonoBehaviour
     // Double Coin Power Up
     public void ActivateDoubleCoins()
     {
+        ClearSelectedButton();
         if (IsGameOver) return;
 
         // Check if the player actually has tokens purchased from the shop
@@ -213,6 +236,7 @@ public class GameManager : MonoBehaviour
     // Skip Word Power Up
     public void UseSkipWord()
     {
+        ClearSelectedButton();
         if (IsGameOver) return;
 
         // Check if the player owns any skip tokens
@@ -230,11 +254,23 @@ public class GameManager : MonoBehaviour
             {
                 Debug.LogWarning("WordManager Instance could not be found!");
             }
+
+            // Big flap and the shark backs off, as a reward for the skip
+            FishController fish = FindFirstObjectByType<FishController>();
+            if (fish != null) fish.SkipBoost();
+
+            if (sharkController != null) sharkController.ResetShark();
         }
         else
         {
             Debug.Log("No Skip Word tokens left! Buy more in the shop.");
         }
+    }
+
+    // Power-up buttons stay selected after a click, so Enter/Space while typing would click them again
+    void ClearSelectedButton()
+    {
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 
     // Only fire the event when the whole number score changes, not every frame
@@ -244,6 +280,19 @@ public class GameManager : MonoBehaviour
         {
             lastSentScore = Score;
             onScoreChanged?.Invoke(Score);
+            UpdateLevel();
+        }
+    }
+
+    // Level 1 at the start, +1 per levelStep of speed multiplier. Stops at the cap because SpeedMultiplier does
+    void UpdateLevel()
+    {
+        if (levelStep <= 0f) return;
+        int newLevel = 1 + Mathf.FloorToInt((SpeedMultiplier - 1f) / levelStep + 0.0001f); // tiny bit so 1.5 / 0.25 isn't 5.9999
+        if (newLevel > Level)
+        {
+            Level = newLevel;
+            onLevelChanged?.Invoke(Level);
         }
     }
 
@@ -290,12 +339,14 @@ public class GameManager : MonoBehaviour
 
     public void TriggerTrueGameOver()
     {
+        BankRunCoins(); // before the event, so ProgressSaver saves the new wallet total
         onTrueGameOver?.Invoke();
     }
 
     // EXTRA LIFE POWER-UP
     public void TryUseExtraLife()
     {
+        ClearSelectedButton();
         if (!IsGameOver) return;
 
         if (extraLives > 0)

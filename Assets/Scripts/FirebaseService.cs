@@ -66,7 +66,12 @@ public static class FirebaseService
             { "friends", new List<string>() },                  // UIDs of friends
             { "topScore", 0 },
             { "leaderboard", 0 },
-            { "lastSeen", FieldValue.ServerTimestamp }
+            { "lastSeen", FieldValue.ServerTimestamp },
+            { "extraLives", 0 },
+            { "doubleCoinTokens", 0 },
+            { "skipWordTokens", 0 },
+            { "equippedSkin", "default" },
+            { "unlockedSkins", new List<string>() }
             // add new default fields here
         });
     }
@@ -76,7 +81,11 @@ public static class FirebaseService
         await Auth.SignInWithEmailAndPasswordAsync(email, password);
     }
 
-    public static void Logout() => Auth.SignOut();
+    public static void Logout()
+    {
+        Auth.SignOut();
+        loadedUid = null;
+    }
 
     public static string MyUid => Auth.CurrentUser?.UserId;
 
@@ -121,6 +130,64 @@ public static class FirebaseService
     public static ListenerRegistration Watch(string uid, Action<Dictionary<string, object>> onChange)
     {
         return Users.Document(uid).Listen(snap => { if (snap.Exists) onChange(snap.ToDictionary()); });
+    }
+
+    // ------------------------------------------------------------ player data (coins, power-ups, skins)
+
+    static string loadedUid;   // whose data is in PlayerData, so returning to the menu doesn't overwrite unsaved coins
+
+    /// Copies a user document (from GetUser) into PlayerData. Missing fields count as 0/empty so older accounts work.
+    /// Only loads once per logged-in user.
+    public static void LoadPlayerData(Dictionary<string, object> data)
+    {
+        if (data == null || MyUid == null || loadedUid == MyUid) return;
+        loadedUid = MyUid;
+
+        PlayerData.Reset();
+        PlayerData.Coins = ReadInt(data, "coins");
+        PlayerData.ExtraLives = ReadInt(data, "extraLives");
+        PlayerData.DoubleCoinTokens = ReadInt(data, "doubleCoinTokens");
+        PlayerData.SkipWordTokens = ReadInt(data, "skipWordTokens");
+
+        if (data.TryGetValue("unlockedSkins", out var skins) && skins is IEnumerable<object> list)
+            foreach (var s in list)
+                if (s != null) PlayerData.UnlockSkin(s.ToString());
+
+        if (data.TryGetValue("equippedSkin", out var skin) && skin != null)
+            PlayerData.EquipSkin(skin.ToString());
+    }
+
+    /// PlayerData as absolute values, ready for EditUser
+    public static Dictionary<string, object> PlayerDataFields()
+    {
+        return new Dictionary<string, object>
+        {
+            { "coins", PlayerData.Coins },
+            { "extraLives", PlayerData.ExtraLives },
+            { "doubleCoinTokens", PlayerData.DoubleCoinTokens },
+            { "skipWordTokens", PlayerData.SkipWordTokens },
+            { "equippedSkin", PlayerData.EquippedSkinId },
+            { "unlockedSkins", new List<string>(PlayerData.UnlockedSkins) }
+        };
+    }
+
+    /// Saves PlayerData to the logged-in user's document. Does nothing if not logged in, never throws.
+    public static async Task SavePlayerData()
+    {
+        try
+        {
+            if (!await Init() || MyUid == null) return;
+            await EditUser(MyUid, PlayerDataFields());
+        }
+        catch (System.Exception e)
+        {
+            UnityEngine.Debug.LogError("Save failed: " + e.Message);
+        }
+    }
+
+    static int ReadInt(Dictionary<string, object> data, string field)
+    {
+        return data.TryGetValue(field, out var v) && v != null ? System.Convert.ToInt32(v) : 0;
     }
 
     // ------------------------------------------------------------ leaderboard

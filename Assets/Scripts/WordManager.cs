@@ -21,6 +21,8 @@ public class WordManager : MonoBehaviour
 
     void Awake()
     {
+        Instance = this;
+
         // Windows line endings are "\r\n"; turn them into "\n" so splitting works everywhere.
         string text = passagesFile.text.Replace("\r\n", "\n");
 
