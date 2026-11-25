@@ -174,6 +174,34 @@ public static class FirebaseService
         return result;
     }
 
+    /// Rewrites every player's "leaderboard" field to their current rank (1 = best, 0 = no score yet).
+    /// Only writes documents whose rank actually changed. Call after someone sets a new top score.
+    public static async Task RefreshRanks()
+    {
+        var snap = await Users.OrderByDescending("topScore").GetSnapshotAsync();
+        var db = FirebaseFirestore.DefaultInstance;
+        var batch = db.StartBatch();
+        int pending = 0, rank = 0;
+
+        foreach (var doc in snap.Documents)
+        {
+            rank++;
+            long score = doc.TryGetValue("topScore", out long s) ? s : 0;
+            long wanted = score > 0 ? rank : 0;
+            long current = doc.TryGetValue("leaderboard", out long c) ? c : -1;
+            if (current == wanted) continue;
+
+            batch.Update(doc.Reference, new Dictionary<string, object> { { "leaderboard", wanted } });
+            if (++pending == 400)   // a batch holds at most 500 writes
+            {
+                await batch.CommitAsync();
+                batch = db.StartBatch();
+                pending = 0;
+            }
+        }
+        if (pending > 0) await batch.CommitAsync();
+    }
+
     // ------------------------------------------------------------ online presence
 
     /// Marks the logged-in player as online right now (server time). Called every 60s by PresenceHeartbeat.
