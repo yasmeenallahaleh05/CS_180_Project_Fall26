@@ -1,60 +1,51 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 
-// Friends page: add a friend by username, and see your friends' top scores and online status.
-// Put this on the always-active MenuManager object.
-public class FriendsPanel : MonoBehaviour
+// Friends list as a dropdown on the main menu, plus an "add friend by username" box.
+// Put this on the always-active MenuManager object. Replaces FriendsPanel (don't use both).
+public class FriendsDropdown : MonoBehaviour
 {
-    [SerializeField] GameObject mainPanel;       // MainMenu UI
-    [SerializeField] GameObject panel;           // Friends Panel
+    [SerializeField] GameObject container;        // group holding everything below; lives inside MainMenu UI
+    [SerializeField] TMP_Dropdown dropdown;
     [SerializeField] TMP_InputField friendInput;
-    [SerializeField] TMP_Text statusText;        // "Added Alex!" / "User not found."
-    [SerializeField] TMP_Text listText;          // one big text with all friends
+    [SerializeField] TMP_Text statusText;         // "Added Alex!" / "User not found."
 
-    const float RefreshSeconds = 20f;            // re-check online status while the page is open
+    const float RefreshSeconds = 20f;             // re-check scores and online status
     bool busy;
     float timer;
+    string lastUid;
 
-    void Start()
+    void Awake()
     {
-        panel.SetActive(false);
+        // The dropdown is a viewer, not a chooser: after picking a row, snap back to the "Friends (N)" title
+        dropdown.onValueChanged.AddListener(_ => dropdown.SetValueWithoutNotify(0));
     }
 
     void Update()
     {
-        if (!panel.activeSelf) return;
+        string uid = FirebaseService.Ready ? FirebaseService.MyUid : null;
+
+        // Only show the friends group while logged in
+        if (container.activeSelf != (uid != null)) container.SetActive(uid != null);
+        if (uid == null) { lastUid = null; return; }
+
         timer += Time.unscaledDeltaTime;
-        if (timer >= RefreshSeconds) { timer = 0; _ = Refresh(); }
-    }
-
-    // Hook to the main menu's Friends button
-    public void Open()
-    {
-        mainPanel.SetActive(false);
-        panel.SetActive(true);
-        statusText.text = "";
-        friendInput.text = "";
-        timer = 0;
-        _ = Refresh();
-    }
-
-    // Hook to the Back button
-    public void Close()
-    {
-        panel.SetActive(false);
-        mainPanel.SetActive(true);
+        if (uid != lastUid || timer >= RefreshSeconds)
+        {
+            lastUid = uid;
+            timer = 0;
+            if (!dropdown.IsExpanded) _ = Refresh();   // don't rebuild the list while the player is looking at it
+        }
     }
 
     // Hook to the Add button
     public async void AddFriend()
     {
         if (busy) return;
-        if (!FirebaseService.Ready || FirebaseService.MyUid == null) { statusText.text = "Log in first."; return; }
-
         busy = true;
         statusText.text = "Adding...";
         try
@@ -78,30 +69,29 @@ public class FriendsPanel : MonoBehaviour
 
     async Task Refresh()
     {
-        if (!FirebaseService.Ready || FirebaseService.MyUid == null)
-        {
-            listText.text = "Log in to see your friends.";
-            return;
-        }
-
         try
         {
             var friends = await FirebaseService.GetFriends();
-            if (friends.Count == 0) { listText.text = "No friends yet. Add one above!"; return; }
 
-            var sb = new StringBuilder();
-            sb.AppendLine("<b>Friend<pos=45%>Top Score<pos=70%>Status</b>");
+            // First row is the title that shows while the dropdown is closed
+            var options = new List<TMP_Dropdown.OptionData>
+            {
+                new TMP_Dropdown.OptionData($"Friends ({friends.Count})")
+            };
             foreach (var f in friends.OrderByDescending(x => x.Online).ThenBy(x => x.Username))
             {
                 string status = f.Online ? "<color=#4CAF50>Online</color>" : "<color=#9E9E9E>Offline</color>";
-                sb.AppendLine($"<noparse>{f.Username}</noparse><pos=45%>{f.TopScore}<pos=70%>{status}");
+                options.Add(new TMP_Dropdown.OptionData($"<noparse>{f.Username}</noparse>  -  {f.TopScore}  -  {status}"));
             }
-            listText.text = sb.ToString();
+
+            dropdown.ClearOptions();
+            dropdown.AddOptions(options);
+            dropdown.SetValueWithoutNotify(0);
+            dropdown.RefreshShownValue();
         }
         catch (Exception e)
         {
             Debug.LogError(e);
-            listText.text = "Could not load friends.";
         }
     }
 }
