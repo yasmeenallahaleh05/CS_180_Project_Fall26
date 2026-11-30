@@ -108,3 +108,7 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 CodeCoverage/
+
+# OS / old version control
+.DS_Store
+.plastic/
