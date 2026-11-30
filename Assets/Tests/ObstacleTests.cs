@@ -27,7 +27,7 @@ public class ObstacleTests
         created.Clear();
 
         // Obstacles spawned by the spawner (inactive clones of the template)
-        foreach (Obstacle o in Object.FindObjectsByType<Obstacle>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Obstacle o in Object.FindObjectsByType<Obstacle>(FindObjectsInactive.Include))
         {
             Object.DestroyImmediate(o.gameObject);
         }
@@ -66,7 +66,7 @@ public class ObstacleTests
     int SpawnedCount()
     {
         // Includes inactive objects; minus 1 for the template itself
-        return Object.FindObjectsByType<Obstacle>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length - 1;
+        return Object.FindObjectsByType<Obstacle>(FindObjectsInactive.Include).Length - 1;
     }
 
     // An obstacle moves left as time passes
