@@ -31,6 +31,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Power-Up Inventory")]
     [SerializeField] float doubleCoinsDuration = 20f;
+    [SerializeField] float reviveClearDistance = 4f;  // after an extra life, obstacles and coins this close to the fish (left or right) are removed
 
     // Inventory and skins live in PlayerData so they survive scene changes. These forward to it.
     public int doubleCoinTokens { get => PlayerData.DoubleCoinTokens; set => PlayerData.DoubleCoinTokens = value; }
@@ -267,7 +268,8 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Power-up buttons stay selected after a click, so Enter/Space while typing would click them again
+    // Skip word and double coins are used with Tab and Left Ctrl, but the Extra Life button is still a UI button.
+    // A clicked button stays selected, so Enter/Space would click it again; clearing the selection prevents that
     void ClearSelectedButton()
     {
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
@@ -360,8 +362,15 @@ public class GameManager : MonoBehaviour
                 TypingInput.Instance.RestoreProgress();
             }
 
-            // Optional: If your SharkController has a method to back off (e.g. ResetShark()), call it here!
-            // if (sharkController != null) sharkController.ResetShark();
+            // Fair restart: fish back to the middle, nothing right next to it, shark backed off.
+            // Score, coins and the current word stay as they were.
+            FishController fish = FindAnyObjectByType<FishController>();
+            if (fish != null)
+            {
+                fish.ResetForRevive();
+                ClearObstaclesNear(fish.transform.position.x);
+            }
+            if (sharkController != null) sharkController.ResetShark(); // after the fish moves, so the shark lines up with it
 
             Time.timeScale = 1f;
             onRevived?.Invoke(); // Automatically hides the Game Over panel
@@ -371,6 +380,21 @@ public class GameManager : MonoBehaviour
         {
             Debug.Log("No extra lives left!");
             TriggerTrueGameOver();
+        }
+    }
+
+    // Removes obstacles and coins within reviveClearDistance of the fish horizontally.
+    // Coin prefabs also have an Obstacle component (that's how they scroll), so most coins are caught by the first loop.
+    void ClearObstaclesNear(float fishX)
+    {
+        foreach (Obstacle obstacle in FindObjectsByType<Obstacle>(FindObjectsInactive.Exclude))
+        {
+            if (Mathf.Abs(obstacle.transform.position.x - fishX) <= reviveClearDistance) Destroy(obstacle.gameObject);
+        }
+
+        foreach (Coin coin in FindObjectsByType<Coin>(FindObjectsInactive.Exclude))
+        {
+            if (Mathf.Abs(coin.transform.position.x - fishX) <= reviveClearDistance) Destroy(coin.gameObject);
         }
     }
 

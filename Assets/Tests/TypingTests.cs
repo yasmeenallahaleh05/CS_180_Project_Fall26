@@ -101,4 +101,41 @@ public class TypingTests
        typingInput.RestoreProgress();
        Assert.AreEqual(1, typingInput.LettersTyped);
     }
+
+    // Typing on the game over screen does nothing: no progress, no events
+    [UnityTest]
+    public IEnumerator TypingIgnoredWhileGameOver()
+    {
+        yield return null; // Wait for one frame to allow Start() to complete
+
+        GameObject gmObj = new GameObject("GameManager");
+        GameManager gm = gmObj.AddComponent<GameManager>(); // Awake sets GameManager.Instance
+        try
+        {
+            gm.GameOver(); // no extra lives, so the run is over
+
+            MethodInfo charTyped = typeof(TypingInput).GetMethod("OnCharTyped", BindingFlags.NonPublic | BindingFlags.Instance);
+            int correctCount = 0;
+            int mistakeCount = 0;
+            typingInput.onCorrectLetter += () => correctCount++;
+            typingInput.onMistake += () => mistakeCount++;
+
+            string target = wordManager.CurrentWord;
+            char wrongChar = target[0] == 'a' ? 'b' : 'a';
+            charTyped.Invoke(typingInput, new object[] { target[0] }); // right letter
+            charTyped.Invoke(typingInput, new object[] { wrongChar }); // wrong letter
+
+            Assert.AreEqual(0, typingInput.LettersTyped);
+            Assert.AreEqual(0, correctCount);
+            Assert.AreEqual(0, mistakeCount);
+        }
+        finally
+        {
+            // GameManager.Instance, PlayerData and timeScale are static, so put them back for the other tests
+            Object.DestroyImmediate(gmObj);
+            typeof(GameManager).GetProperty("Instance").SetValue(null, null);
+            PlayerData.Reset();
+            Time.timeScale = 1f;
+        }
+    }
 }

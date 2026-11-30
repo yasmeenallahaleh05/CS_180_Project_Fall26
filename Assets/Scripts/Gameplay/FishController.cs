@@ -15,6 +15,7 @@ public class FishController : MonoBehaviour
     [SerializeField] float flapStrength = 2f;   // upward speed given by each correct letter
     [SerializeField] float skipBoostStrength = 5f;   // upward speed from using a Skip Word token (about 2.5x a flap)
     [SerializeField] TypingInput typingInput;
+    [SerializeField] float reviveY = 0f;   // height after an extra life: the middle of the screen (camera center, halfway between floor and ceiling)
 
     [Header("Skins")]
     [SerializeField] private SpriteRenderer fishRenderer;
@@ -62,6 +63,16 @@ public class FishController : MonoBehaviour
     public void SkipBoost()
     {
         rb.linearVelocity = new Vector2(0f, skipBoostStrength);
+    }
+
+    // Called by GameManager.TryUseExtraLife: back to the middle height, not moving
+    public void ResetForRevive()
+    {
+        Vector3 p = transform.position;
+        transform.position = new Vector3(p.x, reviveY, p.z);
+        rb.position = new Vector2(p.x, reviveY);
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
     }
 
     // Floor and ceiling (normal colliders)
