@@ -11,7 +11,7 @@ public class ProgressSaver : MonoBehaviour
 
     void Awake()
     {
-        if (gameManager == null) gameManager = FindFirstObjectByType<GameManager>();
+        if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
     }
 
    void OnEnable() { gameManager.onTrueGameOver += Save; }
