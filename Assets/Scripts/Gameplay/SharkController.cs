@@ -1,6 +1,8 @@
 using UnityEngine;
 using System.Collections;
 
+// The shark behind the fish. Normally it stays back; after a mistake it rushes close (TriggerChase),
+// then backs off after chaseDuration. On the Shark in the Game scene; GameManager tells it when to chase.
 public class SharkController: MonoBehaviour
 {
 
@@ -17,6 +19,7 @@ public class SharkController: MonoBehaviour
     [SerializeField] float SharkMoveCloseSpeed = 15f;
     [SerializeField] float followSpeedY = 10f;
 
+    // GameManager reads this: a mistake while the shark is close ends the run
     public bool IsChasingClose{get; private set;}
     Animator animator;
     Coroutine retreatCoroutine;
@@ -36,6 +39,7 @@ public class SharkController: MonoBehaviour
        }
     }
 
+    // Follows the fish every frame, moving faster while chasing so the rush looks sudden
     void Update()
     {
         if (FishPlayer == null) return;
@@ -49,6 +53,7 @@ public class SharkController: MonoBehaviour
         transform.position = new Vector3(newX, newY, 0f);
     }
 
+    // Called by GameManager.HandleMistake. currStage (the mistake count) sets the shark's animation stage
     public void TriggerChase(int currStage)
     {
         IsChasingClose = true;
@@ -66,6 +71,7 @@ public class SharkController: MonoBehaviour
         retreatCoroutine = StartCoroutine(SharkRetreatAfterChase());
     }
 
+    // Waits chaseDuration seconds (game time, so it pauses on the game over screen), then backs off
     IEnumerator SharkRetreatAfterChase()
     {
         yield return new WaitForSeconds(chaseDuration);
@@ -78,6 +84,7 @@ public class SharkController: MonoBehaviour
         }
     }
 
+    // Sends the shark back right away. Called by GameManager when a skip word token or an extra life is used
     public void ResetShark()
     {
         if (retreatCoroutine != null)

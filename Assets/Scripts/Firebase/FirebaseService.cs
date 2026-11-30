@@ -14,6 +14,8 @@ public class FriendException : Exception
 
 // Firebase SDK layer: accounts, the "user" collection, leaderboard, friends and online presence.
 // Requires the FirebaseAuth and FirebaseFirestore Unity packages (SDK 9+).
+// Static so any scene can use it without placing an object. Each player is one document in the "user" collection,
+// with the account's UID as the document id.
 public static class FirebaseService
 {
     static FirebaseAuth Auth => FirebaseAuth.DefaultInstance;
@@ -45,6 +47,7 @@ public static class FirebaseService
     // ------------------------------------------------------------ accounts
 
     /// Creates the login account AND the user document. The document ID is the account's UID.
+    /// Called by MenuAuth.Submit in sign-up mode.
     public static async Task Register(string email, string password, string username)
     {
         var result = await Auth.CreateUserWithEmailAndPasswordAsync(email, password);
@@ -76,17 +79,20 @@ public static class FirebaseService
         });
     }
 
+    /// Called by MenuAuth.Submit. Firebase Auth needs an email, so MenuAuth turns the username into one.
     public static async Task Login(string email, string password)
     {
         await Auth.SignInWithEmailAndPasswordAsync(email, password);
     }
 
+    /// Called by MenuAuth's Logout button (and by ShopTests, so tests never save over a real account).
     public static void Logout()
     {
         Auth.SignOut();
         loadedUid = null;
     }
 
+    /// The logged-in player's UID, or null when nobody is logged in.
     public static string MyUid => Auth.CurrentUser?.UserId;
 
     // ------------------------------------------------------------ user documents
@@ -138,6 +144,7 @@ public static class FirebaseService
 
     /// Copies a user document (from GetUser) into PlayerData. Missing fields count as 0/empty so older accounts work.
     /// Only loads once per logged-in user.
+    /// Called by MenuAuth.ShowLoggedIn after login, sign-up or auto-login.
     public static void LoadPlayerData(Dictionary<string, object> data)
     {
         if (data == null || MyUid == null || loadedUid == MyUid) return;
@@ -172,6 +179,7 @@ public static class FirebaseService
     }
 
     /// Saves PlayerData to the logged-in user's document. Does nothing if not logged in, never throws.
+    /// Called by Shop after every purchase.
     public static async Task SavePlayerData()
     {
         try
@@ -193,6 +201,7 @@ public static class FirebaseService
     // ------------------------------------------------------------ leaderboard
 
     /// Top players by topScore, highest first. Players with a score of 0 are left out.
+    /// Called by LeaderboardPanel.Open.
     public static async Task<List<PlayerInfo>> GetTopPlayers(int count = 10)
     {
         var snap = await Users.OrderByDescending("topScore").Limit(count).GetSnapshotAsync();
@@ -209,6 +218,7 @@ public static class FirebaseService
 
     /// Adds a friend by username to the logged-in player's friends array.
     /// Throws FriendException with a player-friendly message if it can't.
+    /// Called by FriendsDropdown.AddFriend.
     public static async Task<PlayerInfo> AddFriend(string username)
     {
         username = (username ?? "").Trim();
@@ -228,6 +238,7 @@ public static class FirebaseService
     }
 
     /// The logged-in player's friends with their top scores and online status.
+    /// Called by FriendsDropdown.Refresh.
     public static async Task<List<PlayerInfo>> GetFriends()
     {
         var result = new List<PlayerInfo>();
@@ -243,6 +254,7 @@ public static class FirebaseService
 
     /// Rewrites every player's "leaderboard" field to their current rank (1 = best, 0 = no score yet).
     /// Only writes documents whose rank actually changed. Call after someone sets a new top score.
+    /// Called by ProgressSaver.
     public static async Task RefreshRanks()
     {
         var snap = await Users.OrderByDescending("topScore").GetSnapshotAsync();
@@ -277,6 +289,7 @@ public static class FirebaseService
 
     // ------------------------------------------------------------ helpers
 
+    /// Turns a user document into a PlayerInfo. "Online" means seen within OnlineWindowSeconds.
     static PlayerInfo ToInfo(DocumentSnapshot doc)
     {
         var info = new PlayerInfo { Uid = doc.Id, Username = "?" };

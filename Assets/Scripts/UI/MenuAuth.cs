@@ -6,6 +6,8 @@ using TMPro;
 using UnityEngine;
 
 // Main menu: Login / Signup
+// On the MenuManager object in the Main Menu scene. Firebase Auth needs an email, so a username
+// becomes username@fishtyper.local behind the scenes; players only ever see their username.
 public class MenuAuth : MonoBehaviour
 {
     [Header("Panels")]
@@ -28,6 +30,7 @@ public class MenuAuth : MonoBehaviour
 
     bool signupMode, busy, ready;
 
+    // Starts Firebase; if a player is still logged in from last time, skip straight to the logged-in menu
     async void Start()
     {
         mainPanel.SetActive(true);
@@ -53,6 +56,7 @@ public class MenuAuth : MonoBehaviour
         mainPanel.SetActive(true);
     }
 
+    // Logout button: sign out and clear PlayerData so the next player starts fresh
     public void Logout()
     {
         FirebaseService.Logout();
@@ -67,6 +71,7 @@ public class MenuAuth : MonoBehaviour
         mainPanel.SetActive(true);
     }
 
+    // Submit button on the login / sign-up page
     public async void Submit()
     {
         if (busy) return;
@@ -111,6 +116,7 @@ public class MenuAuth : MonoBehaviour
         authPanel.SetActive(true);
     }
 
+    // Loads the player's saved data into PlayerData and switches the menu to logged-in
     async Task ShowLoggedIn()
     {
         var data = await FirebaseService.GetUser(FirebaseService.MyUid);
@@ -129,6 +135,7 @@ public class MenuAuth : MonoBehaviour
         mainPanel.SetActive(true);
     }
 
+    // Turns Firebase errors into short messages for the player
     string Friendly(Exception e)
     {
         if (e.Message == "Username already taken.") return "User already exists.";

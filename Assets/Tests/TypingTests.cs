@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 
 //this file tests character typing matching etc.etc,
+// Play Mode tests for WordManager and TypingInput. Typing is simulated by calling the private OnCharTyped with reflection.
 
 public class TypingTests
 {
@@ -12,6 +13,7 @@ public class TypingTests
     WordManager wordManager;
     TypingInput typingInput;
 
+    // Builds a WordManager + TypingInput with a tiny test passage instead of passages.txt
     [SetUp]
     public void Setup()
     {
@@ -33,6 +35,7 @@ public class TypingTests
         Object.DestroyImmediate(testObj);
     }
 
+    // The queue has words, and PeekWord(1) is the word NextWord moves to
     [UnityTest]
     public IEnumerator WordsFillQueue()
     {
@@ -48,6 +51,7 @@ public class TypingTests
         Assert.AreEqual(peeked, wordManager.CurrentWord);
     }
 
+    // Spaces are ignored, a wrong letter is a mistake, and a fully typed word completes and resets
     [UnityTest]
     public IEnumerator TypingInputMatchesWord()
     {
@@ -83,6 +87,7 @@ public class TypingTests
         Assert.AreEqual(0, typingInput.LettersTyped); //resets for the next word
     }
 
+    // SaveProgress / RestoreProgress put letter progress back (what the extra life uses)
     [UnityTest]
     public IEnumerator SaveLetterProgress()
     {

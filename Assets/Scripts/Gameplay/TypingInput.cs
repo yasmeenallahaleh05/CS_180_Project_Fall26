@@ -3,16 +3,19 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Checks what the player types against the current word.
+// On the WordSystem object in the Game scene (next to WordManager). FishController, GameManager and UIManager
+// listen to its events, so it doesn't need to know about any of them.
 [RequireComponent(typeof(WordManager))]
 public class TypingInput : MonoBehaviour
 {
+    // So GameManager can save and restore typing progress on game over / extra life
     public static TypingInput Instance { get; private set; }
     
     public event Action onCorrectLetter;   // the fish flaps
     public event Action onMistake;         // the shark gets closer
     public event Action onWordCompleted;   // the score goes up
 
-    // How many letters of the current word are typed correctly so far. The UI can read this later.
+    // How many letters of the current word are typed correctly so far. UIManager reads this to color the word.
     public int LettersTyped { get; private set; }
 
     WordManager wordManager;
@@ -45,11 +48,13 @@ public class TypingInput : MonoBehaviour
 
     private int savedLettersTyped = 0;
 
+    // Called by GameManager.GameOver
     public void SaveProgress()
     {
         savedLettersTyped = LettersTyped; // Save how many letters you got right
     }
 
+    // Called by GameManager.TryUseExtraLife, so a revive continues the same word
     public void RestoreProgress()
     {
         LettersTyped = savedLettersTyped; // Put your letter progress back

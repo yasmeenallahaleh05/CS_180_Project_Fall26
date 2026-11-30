@@ -1,6 +1,8 @@
 using TMPro;
 using UnityEngine;
 
+// Shows coins and power-up counts. On the Canvas in the Game and Shop scenes.
+// Reads PlayerData, so it works in any scene; in the Game scene it also adds this run's coins that aren't banked yet.
 public class PlayerStatsHUD : MonoBehaviour
 {
     [Header("TextMeshPro Fields")]
@@ -39,6 +41,7 @@ public class PlayerStatsHUD : MonoBehaviour
         gameManager = null;
     }
 
+    // In the Game scene, also listen for coins picked up during the run
     private void HookGameManager()
     {
         if (gameManager != null || GameManager.Instance == null) return;
@@ -51,6 +54,7 @@ public class PlayerStatsHUD : MonoBehaviour
         RefreshDisplay();
     }
 
+    // Called whenever PlayerData or this run's coins change
     public void RefreshDisplay()
     {
         // Saved coins plus this run's coins that GameManager hasn't banked yet (0 once banked, so nothing counts twice)

@@ -5,10 +5,12 @@ using UnityEngine;
 // Put on any object in the GAME scene. When a run ends it
 // saves the player's PlayerData (wallet now includes this run's coins, power-ups, skins)
 // updates topScore if the score is higher than the saved top score
+// Listens to onTrueGameOver (not onGameOver), so nothing is saved while an extra life could still be used.
 public class ProgressSaver : MonoBehaviour
 {
     [SerializeField] GameManager gameManager;
 
+    // Finds the GameManager if it wasn't set in the Inspector
     void Awake()
     {
         if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
@@ -17,6 +19,7 @@ public class ProgressSaver : MonoBehaviour
    void OnEnable() { gameManager.onTrueGameOver += Save; }
     void OnDisable() { gameManager.onTrueGameOver -= Save; }
 
+    // async because Firebase calls take time; the game keeps running instead of waiting for them
     async void Save()
     {
         // Read these before any await: pressing Enter reloads the scene while the save is still running

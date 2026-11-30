@@ -33,6 +33,7 @@ public static class PlayerData
         return true;
     }
 
+    // "default" (or no id) is always owned
     public static bool HasSkin(string skinId)
     {
         return string.IsNullOrEmpty(skinId) || skinId == "default" || UnlockedSkins.Contains(skinId);
@@ -52,7 +53,7 @@ public static class PlayerData
         return true;
     }
 
-    // Back to a fresh player (used on logout)
+    // Back to a fresh player (used on logout, and before loading a player's saved data)
     public static void Reset()
     {
         coins = extraLives = doubleCoinTokens = skipWordTokens = 0;

@@ -1,5 +1,7 @@
 using TMPro;
 using UnityEngine;
+// Game scene UI: the word being typed (colored by progress), upcoming words, score, level, SPEED UP! and the game over panel.
+// On the UIManager object. Everything here reacts to events from WordManager, TypingInput and GameManager.
 public class UIManager : MonoBehaviour
 {
     [Header("Connections")]
@@ -55,6 +57,7 @@ public class UIManager : MonoBehaviour
         ShowLevel(gameManager.Level);
     }
 
+    // Subscribe to every event this UI shows
     void OnEnable()
     {
         wordManager.onNewWord += ShowWord;
@@ -181,11 +184,13 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Called by GameManager's onRevived event (extra life used)
     void HideGameOver()
     {
         gameOverPanel.SetActive(false);
     }
 
+    // Called by GameManager's onCoinsChanged event
     void ShowCoins(int coins)
     {
         if (coinsText != null) coinsText.text = "Coins: " + coins;
@@ -206,6 +211,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Level text, e.g. "Level 3  -  Speed 1.5x". Called in Start and on level up
     void ShowLevel(int level)
     {
         if (levelText != null) levelText.text = "Level " + level + "  -  Speed " + gameManager.LevelSpeed.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "x";

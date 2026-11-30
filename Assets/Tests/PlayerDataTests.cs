@@ -1,13 +1,16 @@
 using NUnit.Framework;
 
+// Tests PlayerData's wallet and skin rules. Plain [Test]s, since nothing here needs frames to pass.
 public class PlayerDataTests
 {
+    // PlayerData is static, so reset it before every test
     [SetUp]
     public void Setup()
     {
         PlayerData.Reset();
     }
 
+    // Coins can't go below 0
     [Test]
     public void NegCoinsEqualsZero()
     {
@@ -15,6 +18,7 @@ public class PlayerDataTests
         Assert.AreEqual(0, PlayerData.Coins);
     }
 
+    // Spending with enough coins takes them away
     [Test]
     public void SpendingCoins_MinusBalance()
     {
@@ -24,6 +28,7 @@ public class PlayerDataTests
         Assert.AreEqual(60, PlayerData.Coins);
     }
 
+    // Not enough coins, or a negative amount: the spend fails and the balance stays the same
     [Test]
     public void SpendingCoins_InsufficientBalance()
     {
@@ -34,6 +39,7 @@ public class PlayerDataTests
         Assert.AreEqual(30, PlayerData.Coins);
     }
 
+    // The default skin is always owned; other skins must be unlocked before they can be equipped
     [Test]
     public void UnlockSkins()
     {

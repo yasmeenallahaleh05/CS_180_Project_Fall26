@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Shop scene: buy skins and power-ups with coins from PlayerData. Every purchase is saved to Firebase right away.
+// On ShopManager and on each item button in the Shop scene; the buttons' On Click () call the public methods below.
+
+// One skin button, set in the Inspector: which skin, its price, and the button images for normal / equipped
 [Serializable]
 public class SkinButtonSlot
 {
@@ -24,6 +28,7 @@ public class Shop : MonoBehaviour
     [Header("Skin Buttons")]
     [SerializeField] private List<SkinButtonSlot> skinSlots = new List<SkinButtonSlot>();
 
+    // Show which skin is equipped as soon as the shop opens
     private void OnEnable()
     {
         RefreshSkinButtons();
@@ -34,6 +39,8 @@ public class Shop : MonoBehaviour
     public void BuyDorySkin() => BuyOrEquipSkin("dory");
     public void BuyBlobFishSkin() => BuyOrEquipSkin("blob_fish");
 
+    // Owned skin: equip it for free. Not owned: buy and equip it if there are enough coins.
+    // Called by the skin button wrappers above
     public void BuyOrEquipSkin(string skinId)
     {
         SkinButtonSlot slot = skinSlots.Find(s => s.skinId == skinId);
@@ -65,6 +72,7 @@ public class Shop : MonoBehaviour
         RefreshSkinButtons();
     }
 
+    // Shows the equipped image on the equipped skin's button and the normal image on the others
     public void RefreshSkinButtons()
     {
         foreach (SkinButtonSlot slot in skinSlots)
@@ -87,6 +95,7 @@ public class Shop : MonoBehaviour
         }
     }
 
+    // Power-up buttons: each one spends coins and adds 1 to PlayerData (prices are set in the Inspector)
     // BUY DOUBLE COIN POWER-UP
     public void BuyDoubleCoin()
     {
