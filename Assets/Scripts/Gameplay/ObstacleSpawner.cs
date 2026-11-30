@@ -1,5 +1,7 @@
 using UnityEngine;
 
+// Spawns obstacles off the right side of the screen on a timer, plus coin patterns between them.
+// On the ObstacleSpawner object in the Game scene.
 public class ObstacleSpawner : MonoBehaviour
 {
     [SerializeField] GameObject obstaclePrefab;
@@ -25,6 +27,7 @@ public class ObstacleSpawner : MonoBehaviour
     float nextGapY;   // where the next obstacle's gap will be, decided one obstacle early
     float spacing;    // distance between two obstacles
 
+    // spacing = how far an obstacle travels in one interval, so coin patterns fit between two obstacles
     void Start()
     {
         nextGapY = Random.Range(-gapYRange, gapYRange);
@@ -33,6 +36,8 @@ public class ObstacleSpawner : MonoBehaviour
         spacing = obstacle != null ? obstacle.Speed * interval : 8f;
     }
 
+    // Spawns every interval / SpeedMultiplier seconds. Obstacles also move SpeedMultiplier times faster,
+    // so the distance between pillars stays the same while the game speeds up
     void Update()
     {
         float multiplier = GameManager.Instance != null ? GameManager.Instance.SpeedMultiplier : 1f;
@@ -41,7 +46,7 @@ public class ObstacleSpawner : MonoBehaviour
         if (timer < interval / multiplier) return;
         timer = 0f;
 
-        // This obstacle uses the gap we picked last. time pick the one after it now
+        // This obstacle uses the gap we picked last. so pick the one after it now
         float gapY = nextGapY;
         nextGapY = Random.Range(-gapYRange, gapYRange);
 

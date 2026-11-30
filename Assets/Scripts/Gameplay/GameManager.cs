@@ -6,6 +6,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
+// Runs the rules of a run: score, difficulty levels, mistakes and the shark, coins, power-ups, game over and extra lives.
+// On the GameManager object in the Game scene. Most other scripts react to its events instead of calling each other.
 public class GameManager : MonoBehaviour
 {
     // Lets any script find the GameManager without dragging it into a slot. Needed because spawned obstacles come from a prefab and can't have scene objects dragged in.
@@ -67,18 +69,21 @@ public class GameManager : MonoBehaviour
     int currMistakes = 0;
     bool coinsBanked;    // true once this run's coins were added to PlayerData.Coins
 
+    // Sets Instance, and freezes time so the fish doesn't fall and obstacles don't move before the player starts typing
     void Awake()
     {
         Instance = this;
         Time.timeScale = 0f; // frozen until the player types the first correct letter
     }
 
+    // Called by Unity when the scene unloads (restart, or going to the Shop)
     void OnDestroy()
     {
         BankRunCoins(); // leaving the scene mid-run still keeps the coins
         if (Instance == this) Instance = null;
     }
 
+    // Listen to TypingInput's events: this is how typing drives the game
     void OnEnable()
     {
         if (typingInput != null)
@@ -108,6 +113,7 @@ public class GameManager : MonoBehaviour
         onGameStarted?.Invoke();
     }
 
+    // Every frame: Enter to restart after game over, the power-up hotkeys, and points for staying alive
     void Update()
     {
         if (IsGameOver)
@@ -132,6 +138,7 @@ public class GameManager : MonoBehaviour
         SendScoreIfChanged();
     }
 
+    // Called by TypingInput's onWordCompleted event
     void AddWordBonus()
     {
         if (IsGameOver) return;
@@ -139,11 +146,12 @@ public class GameManager : MonoBehaviour
         SendScoreIfChanged();
     }
 
+    // Called by Coin when the fish picks one up
     public void AddCoins(int amount)
     {
         if (IsGameOver) return;
 
-        // Only double if we are earning positive coins, not when spending them in the shop!
+        // Only double coins that are earned (amount > 0). The shop spends coins through PlayerData, not here
         if (isDoubleCoinsActive && amount > 0)
         {
             amount *= 2;
@@ -151,7 +159,7 @@ public class GameManager : MonoBehaviour
 
         Coins += amount;
 
-        // Only add score bonus when earning coins, never when buying items
+        // Only add score bonus for earned coins
         if (amount > 0)
         {
             score += pointsPerCoin * amount;
@@ -162,6 +170,7 @@ public class GameManager : MonoBehaviour
     }
 
     // Adds this run's coins to the wallet. Only does something the first time.
+    // Called at the true game over and in OnDestroy, so the coins are never lost or added twice
     void BankRunCoins()
     {
         if (coinsBanked) return;
@@ -169,6 +178,7 @@ public class GameManager : MonoBehaviour
         if (Coins > 0) PlayerData.Coins += Coins;
     }
 
+    // Skin helpers. Nothing calls these right now: the Shop scene uses Shop.cs, and the fish shows its skin in FishController.Start
     public bool HasSkin(string skinId)
     {
         return PlayerData.HasSkin(skinId);
@@ -197,6 +207,7 @@ public class GameManager : MonoBehaviour
     }
 
     // Double Coin Power Up
+    // Called by the Left Ctrl hotkey in Update. Uses one token; coins are doubled for doubleCoinsDuration seconds
     public void ActivateDoubleCoins()
     {
         ClearSelectedButton();
@@ -208,7 +219,7 @@ public class GameManager : MonoBehaviour
             doubleCoinTokens--; // Consume 1 token from inventory
             Debug.Log("Double Coin token used! Remaining tokens: " + doubleCoinTokens);
 
-            // If clicked again while active, reset the 20-second timer
+            // If used again while active, reset the 20-second timer
             if (doubleCoinsCoroutine != null)
             {
                 StopCoroutine(doubleCoinsCoroutine);
@@ -222,6 +233,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // WaitForSeconds uses game time, so the timer also pauses while the game is frozen (game over screen)
     private IEnumerator DoubleCoinsRoutine()
     {
         isDoubleCoinsActive = true;
@@ -235,6 +247,7 @@ public class GameManager : MonoBehaviour
     }
 
     // Skip Word Power Up
+    // Called by the Tab hotkey in Update
     public void UseSkipWord()
     {
         ClearSelectedButton();
@@ -298,6 +311,8 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // Called by TypingInput's onMistake event. The first mistake makes the shark chase; a mistake while it's still
+    // chasing (or reaching maxMistakes) ends the run. Mistakes before the first correct letter don't count
     void HandleMistake()
     {
         if (IsGameOver) return;
@@ -318,7 +333,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Called by FishController when the fish hits something.
+    // Called by FishController when the fish hits something, and by HandleMistake. Freezes time so everything stops behind the game over panel.
     public void GameOver()
     {
         if (IsGameOver) return;
@@ -339,6 +354,8 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // The run is really over (no extra life will be used): banks the coins and tells ProgressSaver to save.
+    // Called by GameOver when there are no lives left, by the Enter key, and by TryUseExtraLife with no lives
     public void TriggerTrueGameOver()
     {
         BankRunCoins(); // before the event, so ProgressSaver saves the new wallet total
@@ -346,6 +363,7 @@ public class GameManager : MonoBehaviour
     }
 
     // EXTRA LIFE POWER-UP
+    // Called by the Extra Life button on the game over panel
     public void TryUseExtraLife()
     {
         ClearSelectedButton();
@@ -398,7 +416,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Reloads the scene, which resets everything at once
+    // Reloads the scene, which resets everything at once. Called by the Enter key after game over
     public void Restart()
     {
         Time.timeScale = 1f;

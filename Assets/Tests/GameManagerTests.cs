@@ -4,6 +4,8 @@ using NUnit.Framework;
 using UnityEngine;
 
 // Tests GameManager's run rules: game over, coins, difficulty, levels and power-up tokens
+// Objects are created inactive so private fields can be set (by reflection) before Awake/OnEnable run.
+// Run all tests in Unity: Window > General > Test Runner > PlayMode > Run All.
 public class GameManagerTests
 {
     GameManager gm;

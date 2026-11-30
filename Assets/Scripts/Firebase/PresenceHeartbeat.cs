@@ -10,6 +10,7 @@ public class PresenceHeartbeat : MonoBehaviour
     float timer;
     string lastUid;
 
+    // Unity calls this once when the game starts, so this object never has to be placed in a scene
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
     {
@@ -18,6 +19,7 @@ public class PresenceHeartbeat : MonoBehaviour
         go.AddComponent<PresenceHeartbeat>();
     }
 
+    // Uses unscaled time so the heartbeat keeps going while the game is frozen
     void Update()
     {
         if (!FirebaseService.Ready) return;

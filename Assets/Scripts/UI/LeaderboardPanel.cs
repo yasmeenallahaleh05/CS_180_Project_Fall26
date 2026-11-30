@@ -2,7 +2,7 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 
-// Leaderboard page: top 10 players by topScore. Put this on the always-active MenuManager object.
+// Leaderboard page: top 10 players by topScore. Put this on the always-active MenuManager object (Main Menu scene).
 public class LeaderboardPanel : MonoBehaviour
 {
     [SerializeField] GameObject mainPanel;   // MainMenu UI

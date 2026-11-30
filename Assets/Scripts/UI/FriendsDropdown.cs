@@ -6,7 +6,7 @@ using TMPro;
 using UnityEngine;
 
 // Friends list as a dropdown on the main menu, plus an "add friend by username" box.
-// Put this on the always-active MenuManager object. Replaces FriendsPanel (don't use both).
+// On the always-active MenuManager object in the Main Menu scene.
 public class FriendsDropdown : MonoBehaviour
 {
     [SerializeField] GameObject container;        // group holding everything below; lives inside MainMenu UI
@@ -25,6 +25,7 @@ public class FriendsDropdown : MonoBehaviour
         dropdown.onValueChanged.AddListener(_ => dropdown.SetValueWithoutNotify(0));
     }
 
+    // Shows the friends group only while logged in, and refreshes the list on login and every RefreshSeconds
     void Update()
     {
         string uid = FirebaseService.Ready ? FirebaseService.MyUid : null;
@@ -67,6 +68,7 @@ public class FriendsDropdown : MonoBehaviour
         busy = false;
     }
 
+    // Rebuilds the dropdown from Firestore: online friends first, then by name
     async Task Refresh()
     {
         try

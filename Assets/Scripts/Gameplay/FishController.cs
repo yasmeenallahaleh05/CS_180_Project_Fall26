@@ -1,6 +1,10 @@
 using System;
 using UnityEngine;
 
+// The player's fish: flaps on every correct letter, ends the run when it crashes, and shows the equipped skin.
+// On the Fish object in the Game scene.
+
+// One skin choice, set in the Inspector: the skin id (same ids as Shop and PlayerData) and its sprite
 [Serializable]
 public struct FishSkin
 {
@@ -32,11 +36,13 @@ public class FishController : MonoBehaviour
         }
     }
 
+    // Show the equipped skin. PlayerData still has it after the Shop scene because it's static
     void Start()
     {
         ApplySkin(PlayerData.EquippedSkinId);
     }
 
+    // Listen to typing: every correct letter is a flap
     void OnEnable()
     {
         if (typingInput != null)
@@ -90,11 +96,13 @@ public class FishController : MonoBehaviour
         Die();
     }
 
+    // GameManager decides what happens next (extra life prompt or the true game over)
     void Die()
     {
         if (GameManager.Instance != null) GameManager.Instance.GameOver();
     }
 
+    // Swaps the fish's sprite to the skin with this id. Called in Start and by GameManager.ApplyEquippedSkin
     public void ApplySkin(string skinId)
     {
         if (fishRenderer == null)

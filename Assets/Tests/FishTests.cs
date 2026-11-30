@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 
 // Tests FishController: flapping, what ends the run on contact, and skins
+// The collision tests use real 2D physics, so they wait a few frames (capped, with a 10s timeout so they can't hang).
 public class FishTests
 {
     GameManager gm;

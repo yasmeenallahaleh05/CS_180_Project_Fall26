@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
+// Loads the passages from Data/passages.txt and keeps a queue of upcoming words.
+// On the WordSystem object in the Game scene. TypingInput and UIManager listen to onNewWord.
 public class WordManager : MonoBehaviour
 {
+    // So GameManager.UseSkipWord can jump to the next word
     public static WordManager Instance { get; private set; }
 
     [SerializeField] TextAsset passagesFile; 
@@ -19,6 +22,7 @@ public class WordManager : MonoBehaviour
     List<string> queue = new List<string>();    // queue[0] is the current word
     int lastPassage = -1;                       // so we don't repeat a passage twice in a row
 
+    // Splits the file into passages once, at the start
     void Awake()
     {
         Instance = this;
@@ -41,6 +45,7 @@ public class WordManager : MonoBehaviour
     }
 
     // TypingInput calls this when the player finishes a word
+    // Also called in Start (first word) and by GameManager.UseSkipWord
     public void NextWord()
     {
         if (queue.Count > 0) queue.RemoveAt(0); 
@@ -50,7 +55,7 @@ public class WordManager : MonoBehaviour
         onNewWord?.Invoke(CurrentWord);
     }
 
-    // Looks ahead without moving on
+    // Looks ahead without moving on (UIManager shows the next few words)
     public string PeekWord(int ahead)
     {
         Refill(ahead + 1);
