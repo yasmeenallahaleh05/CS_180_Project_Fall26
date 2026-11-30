@@ -188,7 +188,7 @@ public class GameManager : MonoBehaviour
 
     public void ApplyEquippedSkin()
     {
-        FishController fish = FindFirstObjectByType<FishController>();
+        FishController fish = FindAnyObjectByType<FishController>();
         if (fish != null)
         {
             fish.ApplySkin(equippedSkinId);
@@ -256,7 +256,7 @@ public class GameManager : MonoBehaviour
             }
 
             // Big flap and the shark backs off, as a reward for the skip
-            FishController fish = FindFirstObjectByType<FishController>();
+            FishController fish = FindAnyObjectByType<FishController>();
             if (fish != null) fish.SkipBoost();
 
             if (sharkController != null) sharkController.ResetShark();

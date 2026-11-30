@@ -53,14 +53,14 @@ public class TypingTests
     {
         yield return null; // Wait for one frame to allow Start() to complete
 
-        MethodInfo charTyped = typeof(TypingInput).GetMethod("CharTyped", BindingFlags.NonPublic | BindingFlags.Instance);
+        MethodInfo charTyped = typeof(TypingInput).GetMethod("OnCharTyped", BindingFlags.NonPublic | BindingFlags.Instance);
         string target = wordManager.CurrentWord;
         int correctCount = 0;
         int mistakeCount = 0;
         bool completed = false;
 
-        typingInput.onCorrectChar += () => correctCount++;
-        typingInput.onMistake += (c) => mistakeCount++;
+        typingInput.onCorrectLetter += () => correctCount++;
+        typingInput.onMistake += () => mistakeCount++;
         typingInput.onWordCompleted += () => completed = true;
 
         //space is ignored
@@ -88,7 +88,7 @@ public class TypingTests
     {
        yield return null; // Wait for one frame to allow Start() to complete
 
-       MethodInfo charTyped = typeof(TypingInput).GetMethod("CharTyped", BindingFlags.NonPublic | BindingFlags.Instance);
+       MethodInfo charTyped = typeof(TypingInput).GetMethod("OnCharTyped", BindingFlags.NonPublic | BindingFlags.Instance);
        
        string target = wordManager.CurrentWord;
        charTyped.Invoke(typingInput, new object[] { target[0] });

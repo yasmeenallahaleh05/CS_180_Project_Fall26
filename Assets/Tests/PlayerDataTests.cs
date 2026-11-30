@@ -11,15 +11,15 @@ public class PlayerDataTests
     [Test]
     public void NegCoinsEqualsZero()
     {
-        PlayerData.NegCoins = -10;
-        Assert.AreEqual(0, PlayerData.NegCoins);
+        PlayerData.Coins = -10;
+        Assert.AreEqual(0, PlayerData.Coins);
     }
 
     [Test]
     public void SpendingCoins_MinusBalance()
     {
         PlayerData.Coins = 100;
-        bool result = PlayerData.SpendCoins(40);
+        bool result = PlayerData.TrySpendCoins(40);
         Assert.IsTrue(result);
         Assert.AreEqual(60, PlayerData.Coins);
     }
@@ -28,8 +28,9 @@ public class PlayerDataTests
     public void SpendingCoins_InsufficientBalance()
     {
         PlayerData.Coins = 30;
-        bool result = PlayerData.SpendCoins(50);
-        Assert.IsFalse(PlayerData.SpendCoins(-10));
+        bool result = PlayerData.TrySpendCoins(50);
+        Assert.IsFalse(result);
+        Assert.IsFalse(PlayerData.TrySpendCoins(-10));
         Assert.AreEqual(30, PlayerData.Coins);
     }
 
@@ -38,7 +39,7 @@ public class PlayerDataTests
     {
         //makes sure that the player starts and owns the default skin
         Assert.IsTrue(PlayerData.HasSkin("default"));
-        Assert.IsFalse(PlayerData.HasSkin(""));
+        Assert.IsTrue(PlayerData.HasSkin("")); //an empty id means the default skin
 
         //trying to equip a skin that the player doesn't own should fail
         Assert.IsFalse(PlayerData.EquipSkin("dory"));

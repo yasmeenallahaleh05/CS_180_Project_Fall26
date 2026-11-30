@@ -1,0 +1,45 @@
+{
+  "summary": {
+    "generatedon": "2026-11-30T02:29:25Z",
+    "parser": "MultiReportParser (2x OpenCoverParser)",
+    "assemblies": 1,
+    "classes": 22,
+    "files": 20,
+    "coveredlines": 470,
+    "uncoveredlines": 700,
+    "coverablelines": 1170,
+    "totallines": 2119,
+    "linecoverage": 40.1,
+    "coveredbranches": 0,
+    "totalbranches": 0,
+    "coveredmethods": 123,
+    "totalmethods": 209,
+    "methodcoverage": 58.8
+ },
+  "coverage": {
+    "assemblies": [
+      { "name": "GameScripts", "classes": 22, "coverage": 40.1, "coveredlines": 470, "coverablelines": 1170, "totallines": 2551, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 58.8, "coveredmethods": 123, "totalmethods": 209, "classesinassembly": [
+        { "name": "Coin", "coverage": 100, "coveredlines": 6, "coverablelines": 6, "totallines": 16, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "coveredmethods": 2, "totalmethods": 2 },
+        { "name": "FirebaseService", "coverage": 11.5, "coveredlines": 16, "coverablelines": 139, "totallines": 289, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 28, "coveredmethods": 7, "totalmethods": 25 },
+        { "name": "FishController", "coverage": 75, "coveredlines": 39, "coverablelines": 52, "totallines": 103, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 81.8, "coveredmethods": 9, "totalmethods": 11 },
+        { "name": "FriendException", "coverage": 0, "coveredlines": 0, "coverablelines": 1, "totallines": 289, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "coveredmethods": 0, "totalmethods": 1 },
+        { "name": "FriendsDropdown", "coverage": 0, "coveredlines": 0, "coverablelines": 55, "totallines": 97, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "coveredmethods": 0, "totalmethods": 4 },
+        { "name": "GameManager", "coverage": 62.7, "coveredlines": 150, "coverablelines": 239, "totallines": 383, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 77.5, "coveredmethods": 38, "totalmethods": 49 },
+        { "name": "LeaderboardPanel", "coverage": 0, "coveredlines": 0, "coverablelines": 34, "totallines": 59, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "coveredmethods": 0, "totalmethods": 3 },
+        { "name": "MainMenu", "coverage": 0, "coveredlines": 0, "coverablelines": 3, "totallines": 10, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "coveredmethods": 0, "totalmethods": 1 },
+        { "name": "MenuAuth", "coverage": 0, "coveredlines": 0, "coverablelines": 86, "totallines": 154, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "coveredmethods": 0, "totalmethods": 10 },
+        { "name": "Obstacle", "coverage": 83.3, "coveredlines": 15, "coverablelines": 18, "totallines": 30, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "coveredmethods": 4, "totalmethods": 4 },
+        { "name": "ObstacleSpawner", "coverage": 45.9, "coveredlines": 28, "coverablelines": 61, "totallines": 106, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 80, "coveredmethods": 4, "totalmethods": 5 },
+        { "name": "PlayerData", "coverage": 100, "coveredlines": 32, "coverablelines": 32, "totallines": 65, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "coveredmethods": 18, "totalmethods": 18 },
+        { "name": "PlayerStatsHUD", "coverage": 0, "coveredlines": 0, "coverablelines": 37, "totallines": 71, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "coveredmethods": 0, "totalmethods": 7 },
+        { "name": "PresenceHeartbeat", "coverage": 23.8, "coveredlines": 5, "coverablelines": 21, "totallines": 43, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 33.3, "coveredmethods": 1, "totalmethods": 3 },
+        { "name": "ProgressSaver", "coverage": 0, "coveredlines": 0, "coverablelines": 29, "totallines": 56, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "coveredmethods": 0, "totalmethods": 4 },
+        { "name": "SceneChanger", "coverage": 0, "coveredlines": 0, "coverablelines": 4, "totallines": 11, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "coveredmethods": 0, "totalmethods": 1 },
+        { "name": "SharkController", "coverage": 51.5, "coveredlines": 33, "coverablelines": 64, "totallines": 101, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 88.8, "coveredmethods": 8, "totalmethods": 9 },
+        { "name": "Shop", "coverage": 70.1, "coveredlines": 61, "coverablelines": 87, "totallines": 143, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 72.7, "coveredmethods": 8, "totalmethods": 11 },
+        { "name": "SkinButtonSlot", "coverage": 100, "coveredlines": 1, "coverablelines": 1, "totallines": 143, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "coveredmethods": 1, "totalmethods": 1 },
+        { "name": "TypingInput", "coverage": 100, "coveredlines": 44, "coverablelines": 44, "totallines": 85, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "coveredmethods": 12, "totalmethods": 12 },
+        { "name": "UIManager", "coverage": 0, "coveredlines": 0, "coverablelines": 114, "totallines": 213, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "coveredmethods": 0, "totalmethods": 17 },
+        { "name": "WordManager", "coverage": 93, "coveredlines": 40, "coverablelines": 43, "totallines": 84, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "coveredmethods": 11, "totalmethods": 11 } ] } ]
+  }
+}
