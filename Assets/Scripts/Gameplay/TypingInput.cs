@@ -59,6 +59,7 @@ public class TypingInput : MonoBehaviour
     // Called by the keyboard's onTextInput event with each typed character.
     void OnCharTyped(char c)
     {
+        if (GameManager.Instance != null && GameManager.Instance.IsGameOver) return; // typing on the game over screen does nothing
         if (string.IsNullOrEmpty(target)) return; // no word yet
         if (char.IsControl(c)) return;           // ignore backspace, enter, etc.
         if (c == ' ') return;                    // ignore spaces between words for now
