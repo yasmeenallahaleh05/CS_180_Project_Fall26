@@ -914,7 +914,7 @@ MonoBehaviour:
   skins:
   - skinId: dory
     sprite: {fileID: 8093532801979796508, guid: 88e900d4a7bf74ad4b2cfb29381be6d8, type: 3}
-  - skinId: blobfish
+  - skinId: blob_fish
     sprite: {fileID: 7430578636885251768, guid: 88efc162400d1483b937770fb7bfb569, type: 3}
   - skinId: default
     sprite: {fileID: -4256850879006799385, guid: 7b5cdf716dd0d417eb5962cc60e574ae, type: 3}

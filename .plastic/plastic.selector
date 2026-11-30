@@ -1,4 +1,0 @@
-repository "Flappy Fish Word Game@local"
-  path "/"
-    br "/main"
-    co "/main"
