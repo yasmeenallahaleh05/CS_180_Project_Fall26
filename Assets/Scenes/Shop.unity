@@ -1713,8 +1713,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 223, y: -189}
-  m_SizeDelta: {x: 300, y: 50}
+  m_AnchoredPosition: {x: 205.90002, y: -189}
+  m_SizeDelta: {x: 334.2, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1340318651
 MonoBehaviour:
@@ -3243,6 +3243,9 @@ MonoBehaviour:
   doubleCoinPrefix: '2x Coins: '
   extraLivesPrefix: 'Lives: '
   skipWordPrefix: 'Skip: '
+  showKeyHints: 1
+  doubleCoinKey: '[Ctrl] '
+  skipWordKey: '[Tab] '
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
