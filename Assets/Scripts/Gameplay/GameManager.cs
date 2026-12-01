@@ -60,6 +60,8 @@ public class GameManager : MonoBehaviour
     // Public flag for power-up status
     public bool isDoubleCoinsActive { get; private set; } = false;
     private Coroutine doubleCoinsCoroutine;
+    float doubleCoinsEndTime;
+    public float DoubleCoinsTimeLeft => isDoubleCoinsActive ? Mathf.Max(0f, doubleCoinsEndTime - Time.time) : 0f;
 
     // 1 at the start, goes up with score. Obstacles and the spawner multiply by this
     public float SpeedMultiplier => Mathf.Min(1f + score * speedUpPerPoint, maxSpeedMultiplier);
@@ -217,6 +219,7 @@ public class GameManager : MonoBehaviour
         if (doubleCoinTokens > 0)
         {
             doubleCoinTokens--; // Consume 1 token from inventory
+            doubleCoinsEndTime = Time.time + doubleCoinsDuration;
             Debug.Log("Double Coin token used! Remaining tokens: " + doubleCoinTokens);
 
             // If used again while active, reset the 20-second timer
@@ -421,5 +424,15 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    // Back button on the game over panel: ends the run for real, then returns to the main menu
+    public void GoToMenu()
+    {
+        // Same as pressing Enter: if extra lives were left, the run wasn't "truly over" yet, so end it now (banks coins, saves progress)
+        if (IsGameOver && extraLives > 0) TriggerTrueGameOver();
+
+        Time.timeScale = 1f;   // the game is frozen on game over, and that setting carries into the next scene
+        SceneManager.LoadScene(0);   // 0 = Main Menu in your Build Settings
     }
 }
